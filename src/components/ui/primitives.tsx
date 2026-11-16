@@ -6,7 +6,9 @@ import * as ProgressPrimitive from "@radix-ui/react-progress";
 import { cn } from "@/lib/utils";
 
 export function Card({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("rounded-2xl border bg-card text-card-foreground shadow-[0_1px_2px_rgba(0,0,0,0.04)]", className)} {...props} />;
+  return (
+    <div className={cn("rounded-2xl border bg-card text-card-foreground shadow-[0_1px_2px_rgba(0,0,0,0.04)]", className)} {...props} />
+  );
 }
 export function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
   return <div className={cn("flex flex-col gap-1 p-5 pb-0", className)} {...props} />;
@@ -24,7 +26,10 @@ export function CardContent({ className, ...props }: React.ComponentProps<"div">
 export function Badge({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
-      className={cn("inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground [&_svg]:size-3", className)}
+      className={cn(
+        "inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground [&_svg]:size-3",
+        className,
+      )}
       {...props}
     />
   );
@@ -61,7 +66,12 @@ export function Separator({ className, orientation = "horizontal", ...props }: R
   );
 }
 
-export function Progress({ className, value, indicatorClassName, ...props }: React.ComponentProps<typeof ProgressPrimitive.Root> & { indicatorClassName?: string }) {
+export function Progress({
+  className,
+  value,
+  indicatorClassName,
+  ...props
+}: React.ComponentProps<typeof ProgressPrimitive.Root> & { indicatorClassName?: string }) {
   return (
     <ProgressPrimitive.Root className={cn("relative h-2 w-full overflow-hidden rounded-full bg-muted", className)} value={value} {...props}>
       <ProgressPrimitive.Indicator

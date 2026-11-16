@@ -1,4 +1,4 @@
-import type { Participant, RequestView, ShareMode, SharingRequest } from "@/types";
+import type { Participant, RequestView, SharingRequest } from "@/types";
 
 /** Cost of `units` out of `totalUnits` for an item costing `totalCents`. Rounded to the cent. */
 export function shareCost(totalCents: number, units: number, totalUnits: number) {
@@ -29,11 +29,6 @@ export function pct(units: number, totalUnits: number) {
   return totalUnits ? (units / totalUnits) * 100 : 0;
 }
 
-export function formatUnits(units: number, mode: ShareMode, unitLabel: string) {
-  if (mode === "percent") return `${units}%`;
-  return `${units} ${unitLabel}`;
-}
-
 export function claimedUnits(participants: Pick<Participant, "units">[]) {
   return participants.reduce((s, p) => s + p.units, 0);
 }
@@ -61,4 +56,19 @@ export function validateJoin(r: Pick<RequestView, "status" | "remaining_units">,
   if (!Number.isInteger(units) || units < 1) return "Choose at least 1 unit.";
   if (units > r.remaining_units) return `Only ${r.remaining_units} left to claim.`;
   return null;
+}
+
+/** The most a member can hold: what's free plus what they already have (creators must leave ≥1 unit). */
+export function maxClaimable(
+  r: Pick<RequestView, "remaining_units" | "total_units">,
+  mine?: Pick<Participant, "units" | "is_creator"> | null,
+) {
+  return Math.max(0, Math.min(r.remaining_units + (mine?.units ?? 0), mine?.is_creator ? r.total_units - 1 : r.total_units));
+}
+
+/** A sensible starting point for the join slider: about half of what's left, 25% in percent mode. */
+export function defaultClaim(mode: SharingRequest["share_mode"], max: number) {
+  if (max <= 1) return Math.max(1, max);
+  if (mode === "percent") return Math.min(max, Math.max(25, Math.round(max / 2 / 5) * 5));
+  return Math.min(max, Math.ceil(max / 2));
 }

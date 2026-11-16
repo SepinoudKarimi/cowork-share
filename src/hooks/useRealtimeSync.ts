@@ -7,6 +7,8 @@ import type { Table } from "@/api/types";
 import { useSession } from "@/context/session";
 import { qk, usePrefs } from "@/hooks/queries";
 import { browserChannel } from "@/lib/push";
+import i18n from "@/i18n";
+import { renderNotification } from "@/lib/notifications";
 
 const TABLE_KEYS: Record<Table, readonly (readonly string[])[]> = {
   requests: [["requests"], ["request"]],
@@ -36,8 +38,9 @@ export function useRealtimeSync() {
       for (const n of e.notifications) {
         if (n.user_id !== user.id) continue;
         const open = () => n.request_id && navigate(`/requests/${n.request_id}`);
-        toast(n.title, { description: n.body, action: n.request_id ? { label: "View", onClick: open } : undefined });
-        if (pushRef.current && document.visibilityState === "hidden") browserChannel.deliver(n, open);
+        const { title, body } = renderNotification(n, i18n.t);
+        toast(title, { description: body, action: n.request_id ? { label: i18n.t("notifications.view"), onClick: open } : undefined });
+        if (pushRef.current && document.visibilityState === "hidden") browserChannel.deliver({ ...n, title, body }, open);
       }
     });
   }, [qc, user.id, navigate]);

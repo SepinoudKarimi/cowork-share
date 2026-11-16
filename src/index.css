@@ -89,6 +89,12 @@
     @apply bg-background text-foreground antialiased;
     font-feature-settings: "cv11", "ss01";
   }
+  /* Persian: a typeface designed for Arabic script; Latin falls back to the UI font. */
+  :lang(fa) body,
+  body:lang(fa) {
+    font-family: "Vazirmatn", var(--font-sans);
+    font-feature-settings: normal;
+  }
   ::selection {
     @apply bg-primary/20;
   }

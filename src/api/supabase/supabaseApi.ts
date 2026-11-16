@@ -10,7 +10,9 @@ import type { AppNotification, Profile, RequestView } from "@/types";
 const REQUEST_SELECT =
   "*, creator:profiles!sharing_requests_creator_id_fkey(*), participants:request_participants(*, profile:profiles(*)), purchase:purchase_records(*)";
 
-type Row = Omit<RequestView, "claimed_units" | "remaining_units" | "purchase"> & { purchase: RequestView["purchase"] | RequestView["purchase"][] };
+type Row = Omit<RequestView, "claimed_units" | "remaining_units" | "purchase"> & {
+  purchase: RequestView["purchase"] | RequestView["purchase"][];
+};
 
 function toView(row: Row): RequestView {
   const participants = [...row.participants].sort(
@@ -23,7 +25,14 @@ function toView(row: Row): RequestView {
 
 function check<T>(res: { data: T | null; error: { message: string; code?: string } | null }): T {
   if (res.error) {
-    const code = res.error.code === "42501" ? "forbidden" : res.error.code === "P0002" ? "not_found" : res.error.code === "P0001" ? "conflict" : "invalid";
+    const code =
+      res.error.code === "42501"
+        ? "forbidden"
+        : res.error.code === "P0002"
+          ? "not_found"
+          : res.error.code === "P0001"
+            ? "conflict"
+            : "invalid";
     throw new ApiError(res.error.message, code);
   }
   return res.data as T;
@@ -46,9 +55,9 @@ export function createSupabaseApi(url: string, anonKey: string): DataApi & { cli
       const { data } = await sb.auth.getUser();
       if (!data.user) return null;
       const user = check(await sb.from("profiles").select("*").eq("id", data.user.id).single()) as Profile;
-      const m = check(await sb.from("coworking_memberships").select("space:coworking_spaces(*)").eq("user_id", data.user.id).limit(1).maybeSingle()) as
-        | { space: { id: string; name: string; city: string } }
-        | null;
+      const m = check(
+        await sb.from("coworking_memberships").select("space:coworking_spaces(*)").eq("user_id", data.user.id).limit(1).maybeSingle(),
+      ) as { space: { id: string; name: string; city: string } } | null;
       if (!m) throw new ApiError("Your account isn't a member of a coworking space yet. Ask a space admin to add you.", "forbidden");
       return { user, space: m.space };
     },
@@ -58,7 +67,9 @@ export function createSupabaseApi(url: string, anonKey: string): DataApi & { cli
     },
 
     async listMembers(spaceId) {
-      const rows = check(await sb.from("coworking_memberships").select("profile:profiles(*)").eq("space_id", spaceId)) as unknown as { profile: Profile }[];
+      const rows = check(await sb.from("coworking_memberships").select("profile:profiles(*)").eq("space_id", spaceId)) as unknown as {
+        profile: Profile;
+      }[];
       return rows.map((r) => r.profile);
     },
 

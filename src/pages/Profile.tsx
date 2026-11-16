@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { BellRing, Building2, Check, Loader2, RefreshCw } from "lucide-react";
+import { BellRing, Building2, Check, Languages, Loader2, RefreshCw } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { api } from "@/api";
+import { LanguageOptions } from "@/components/LanguageSwitcher";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, Input, Label, Skeleton, Textarea } from "@/components/ui/primitives";
 import { Switch } from "@/components/ui/radix";
@@ -14,30 +16,32 @@ import type { NotificationPrefs } from "@/types";
 
 const COLORS = ["#10b981", "#0ea5e9", "#6366f1", "#8b5cf6", "#ec4899", "#ef4444", "#f97316", "#eab308", "#14b8a6", "#64748b"];
 
-const PREF_ROWS: { key: keyof NotificationPrefs; label: string; hint: string }[] = [
-  { key: "new_requests", label: "New sharing requests", hint: "When someone in your space wants to split something" },
-  { key: "joins", label: "Members joining or leaving", hint: "Activity on requests you're part of" },
-  { key: "matched", label: "Fully matched", hint: "When 100% of an item is claimed" },
-  { key: "purchases", label: "Purchases", hint: "Someone is buying, or a purchase is confirmed" },
-  { key: "cancellations", label: "Cancellations & expirations", hint: "When a request you're in closes" },
-  { key: "deadlines", label: "Upcoming deadlines", hint: "One hour before an open request's deadline" },
-  { key: "messages", label: "Chat messages", hint: "New messages in your request chats" },
+const PREF_KEYS: Exclude<keyof NotificationPrefs, "browser_push">[] = [
+  "new_requests",
+  "joins",
+  "matched",
+  "purchases",
+  "cancellations",
+  "deadlines",
+  "messages",
 ];
 
 export function ProfilePage() {
+  const { t } = useTranslation();
   const { user, space } = useSession();
   const { data: members } = useMembers();
   const update = useUpdateProfile();
   const [form, setForm] = useState({ full_name: user.full_name, title: user.title, bio: user.bio, avatar_color: user.avatar_color });
-  const dirty = form.full_name !== user.full_name || form.title !== user.title || form.bio !== user.bio || form.avatar_color !== user.avatar_color;
+  const dirty =
+    form.full_name !== user.full_name || form.title !== user.title || form.bio !== user.bio || form.avatar_color !== user.avatar_color;
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <PageHeader title="Profile" description="How coworkers see you, and what you hear about." />
+      <PageHeader title={t("profile.title")} description={t("profile.description")} />
 
       <Card>
         <CardHeader>
-          <CardTitle>Personal information</CardTitle>
+          <CardTitle>{t("profile.personal")}</CardTitle>
         </CardHeader>
         <CardContent>
           <form
@@ -55,9 +59,13 @@ export function ProfilePage() {
                     key={c}
                     type="button"
                     onClick={() => setForm((f) => ({ ...f, avatar_color: c }))}
-                    className={cn("grid size-7 cursor-pointer place-items-center rounded-full transition hover:scale-110", form.avatar_color === c && "ring-2 ring-offset-2 ring-offset-card")}
+                    className={cn(
+                      "grid size-7 cursor-pointer place-items-center rounded-full transition hover:scale-110",
+                      form.avatar_color === c && "ring-2 ring-offset-2 ring-offset-card",
+                    )}
                     style={{ backgroundColor: c, ["--tw-ring-color" as string]: c }}
-                    aria-label={`Avatar color ${c}`}
+                    aria-label={t("profile.avatarColor", { color: c })}
+                    aria-pressed={form.avatar_color === c}
                   >
                     {form.avatar_color === c && <Check className="size-4 text-white" />}
                   </button>
@@ -66,24 +74,57 @@ export function ProfilePage() {
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="fn">Full name</Label>
-                <Input id="fn" value={form.full_name} onChange={(e) => setForm((f) => ({ ...f, full_name: e.target.value }))} maxLength={60} required />
+                <Label htmlFor="fn">{t("profile.fullName")}</Label>
+                <Input
+                  id="fn"
+                  dir="auto"
+                  value={form.full_name}
+                  onChange={(e) => setForm((f) => ({ ...f, full_name: e.target.value }))}
+                  maxLength={60}
+                  required
+                />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="title">What you do</Label>
-                <Input id="title" value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} maxLength={60} placeholder="e.g. Product designer" />
+                <Label htmlFor="title">{t("profile.whatYouDo")}</Label>
+                <Input
+                  id="title"
+                  dir="auto"
+                  value={form.title}
+                  onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+                  maxLength={60}
+                  placeholder={t("profile.whatYouDoPlaceholder")}
+                />
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="bio">About / where to find you</Label>
-              <Textarea id="bio" value={form.bio} onChange={(e) => setForm((f) => ({ ...f, bio: e.target.value }))} maxLength={200} placeholder="Desk 14 by the window, usually in by 9." />
+              <Label htmlFor="bio">{t("profile.about")}</Label>
+              <Textarea
+                id="bio"
+                dir="auto"
+                value={form.bio}
+                onChange={(e) => setForm((f) => ({ ...f, bio: e.target.value }))}
+                maxLength={200}
+                placeholder={t("profile.aboutPlaceholder")}
+              />
             </div>
             <div className="flex justify-end">
               <Button type="submit" disabled={!dirty || update.isPending || !form.full_name.trim()}>
-                {update.isPending && <Loader2 className="animate-spin" />} Save changes
+                {update.isPending && <Loader2 className="animate-spin" />} {t("common.save")}
               </Button>
             </div>
           </form>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Languages className="size-4 text-primary" /> {t("profile.language")}
+          </CardTitle>
+          <CardDescription>{t("profile.languageBody")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <LanguageOptions />
         </CardContent>
       </Card>
 
@@ -95,16 +136,16 @@ export function ProfilePage() {
             <Building2 className="size-4 text-primary" /> {space.name}
           </CardTitle>
           <CardDescription>
-            {space.city} · {members?.length ?? "…"} members. You only see and join requests from this space.
+            {t("profile.spaceBody", { city: space.city, members: t("common.members", { count: members?.length ?? 0 }) })}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex flex-wrap gap-3">
             {members?.map((m) => (
-              <div key={m.id} className="flex items-center gap-2 rounded-full border bg-card py-1 pr-3 pl-1 text-sm">
+              <div key={m.id} className="flex items-center gap-2 rounded-full border bg-card py-1 ps-1 pe-3 text-sm">
                 <MemberAvatar profile={m} className="size-7 text-[10px]" />
-                {m.full_name}
-                {m.id === user.id && <span className="text-xs text-muted-foreground">(you)</span>}
+                <bdi>{m.full_name}</bdi>
+                {m.id === user.id && <span className="text-xs text-muted-foreground">{t("profile.youTag")}</span>}
               </div>
             ))}
           </div>
@@ -114,20 +155,18 @@ export function ProfilePage() {
       {api.kind === "demo" && (
         <Card className="border-dashed">
           <CardHeader>
-            <CardTitle>Demo data</CardTitle>
-            <CardDescription>
-              Everything is stored in this browser. Open the app in a second tab and switch member from the avatar menu to try sharing between two people in real time.
-            </CardDescription>
+            <CardTitle>{t("profile.demoTitle")}</CardTitle>
+            <CardDescription>{t("profile.demoBody")}</CardDescription>
           </CardHeader>
           <CardContent>
             <Button
               variant="outline"
               onClick={async () => {
-                await api.signOut();
+                await api.resetDemo?.();
                 window.location.assign("/");
               }}
             >
-              <RefreshCw /> Reset sample data
+              <RefreshCw /> {t("profile.resetDemo")}
             </Button>
           </CardContent>
         </Card>
@@ -137,6 +176,7 @@ export function ProfilePage() {
 }
 
 function NotificationPrefsCard() {
+  const { t } = useTranslation();
   const { data: prefs, isPending } = usePrefs();
   const update = useUpdatePrefs();
   const [perm, setPerm] = useState(browserChannel.permission());
@@ -146,19 +186,19 @@ function NotificationPrefsCard() {
       const ok = await browserChannel.requestPermission();
       setPerm(browserChannel.permission());
       if (!ok) {
-        toast.error("Browser notifications are blocked. Allow them in your browser's site settings.");
+        toast.error(t("profile.desktopBlockedToast"));
         return;
       }
     }
     update.mutate({ browser_push: on });
-    if (on) toast.success("Desktop notifications on", { description: "You'll get them while ShareBite is open in a background tab." });
+    if (on) toast.success(t("profile.desktopOnToast"), { description: t("profile.desktopOnBody") });
   };
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Notifications</CardTitle>
-        <CardDescription>Choose what lands in your notification center.</CardDescription>
+        <CardTitle>{t("profile.notifications")}</CardTitle>
+        <CardDescription>{t("profile.notificationsBody")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-1">
         {isPending || !prefs ? (
@@ -169,21 +209,30 @@ function NotificationPrefsCard() {
               <div className="flex gap-3">
                 <BellRing className="mt-0.5 size-5 shrink-0 text-primary" />
                 <div>
-                  <div className="text-sm font-medium">Desktop notifications</div>
+                  <div className="text-sm font-medium">{t("profile.desktop")}</div>
                   <div className="text-xs text-muted-foreground">
-                    {perm === "unsupported" ? "Not supported in this browser." : perm === "denied" ? "Blocked in browser settings." : "Pop-ups when the app is in the background."}
+                    {perm === "unsupported"
+                      ? t("profile.desktopUnsupported")
+                      : perm === "denied"
+                        ? t("profile.desktopDenied")
+                        : t("profile.desktopHint")}
                   </div>
                 </div>
               </div>
-              <Switch checked={prefs.browser_push && perm === "granted"} disabled={perm === "unsupported" || perm === "denied"} onCheckedChange={toggleBrowser} aria-label="Desktop notifications" />
+              <Switch
+                checked={prefs.browser_push && perm === "granted"}
+                disabled={perm === "unsupported" || perm === "denied"}
+                onCheckedChange={toggleBrowser}
+                aria-label={t("profile.desktop")}
+              />
             </div>
-            {PREF_ROWS.map((row) => (
-              <label key={row.key} className="flex cursor-pointer items-center justify-between gap-4 rounded-xl px-1 py-3 hover:bg-muted/40">
+            {PREF_KEYS.map((key) => (
+              <label key={key} className="flex cursor-pointer items-center justify-between gap-4 rounded-xl px-1 py-3 hover:bg-muted/40">
                 <div>
-                  <div className="text-sm font-medium">{row.label}</div>
-                  <div className="text-xs text-muted-foreground">{row.hint}</div>
+                  <div className="text-sm font-medium">{t(`profile.prefs.${key}`)}</div>
+                  <div className="text-xs text-muted-foreground">{t(`profile.prefs.${key}Hint`)}</div>
                 </div>
-                <Switch checked={prefs[row.key]} onCheckedChange={(v) => update.mutate({ [row.key]: v })} />
+                <Switch checked={prefs[key]} onCheckedChange={(v) => update.mutate({ [key]: v })} aria-label={t(`profile.prefs.${key}`)} />
               </label>
             ))}
           </>

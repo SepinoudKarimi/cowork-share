@@ -1,12 +1,4 @@
-import type {
-  AppNotification,
-  CoworkingSpace,
-  CreateRequestInput,
-  Message,
-  NotificationPrefs,
-  Profile,
-  RequestView,
-} from "@/types";
+import type { AppNotification, CoworkingSpace, CreateRequestInput, Message, NotificationPrefs, Profile, RequestView } from "@/types";
 
 /** Tables a realtime event can touch; the client maps these to query keys to refetch. */
 export type Table = "requests" | "participants" | "messages" | "notifications" | "profiles" | "purchases" | "prefs";
@@ -31,12 +23,16 @@ export interface DataApi {
   readonly kind: "demo" | "supabase";
 
   getSession(): Promise<Session | null>;
-  /** Demo only: act as another member (to try the multi-member flow). */
+  /** Demo only: the members you can sign in as. */
+  listDemoMembers?(): Promise<Profile[]>;
+  /** Demo only: sign in / act as another member (to try the multi-member flow). */
   switchUser?(userId: string): Promise<void>;
+  /** Demo only: wipe local data and restore the sample data set. */
+  resetDemo?(): Promise<void>;
   signOut(): Promise<void>;
 
   listMembers(spaceId: string): Promise<Profile[]>;
-  updateProfile(patch: Partial<Pick<Profile, "full_name" | "title" | "bio" | "avatar_color">>): Promise<Profile>;
+  updateProfile(patch: Partial<Pick<Profile, "full_name" | "title" | "bio" | "avatar_color" | "locale">>): Promise<Profile>;
   getPrefs(): Promise<NotificationPrefs>;
   updatePrefs(patch: Partial<NotificationPrefs>): Promise<NotificationPrefs>;
 
@@ -66,11 +62,20 @@ export interface DataApi {
   subscribe(handler: (e: RealtimeEvent) => void): () => void;
 }
 
+export type ApiErrorCode = "unauthorized" | "forbidden" | "not_found" | "conflict" | "invalid";
+
+/**
+ * Errors carry a translation `key` (+ `params`) so every client shows them in its own language.
+ * `message` is the English fallback for logs and for backends that only return text.
+ */
 export class ApiError extends Error {
   constructor(
     message: string,
-    public code: "unauthorized" | "forbidden" | "not_found" | "conflict" | "invalid" = "invalid",
+    public code: ApiErrorCode = "invalid",
+    public key?: string,
+    public params?: Record<string, string | number>,
   ) {
     super(message);
+    this.name = "ApiError";
   }
 }

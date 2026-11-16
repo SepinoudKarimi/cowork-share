@@ -1,52 +1,29 @@
 /**
  * Local demo backend. It behaves like the Supabase backend so the app is fully usable offline:
- *  - All data lives in localStorage and is shared by every tab of this browser.
+ *  - All data lives in IndexedDB and is shared by every tab of this browser.
  *  - Each tab has its own signed-in member (sessionStorage), so two tabs = two members.
- *  - Every mutation runs inside an exclusive cross-tab Web Lock and re-reads state inside the lock,
- *    which gives the same guarantee as the `join_request` SQL function's row lock:
- *    two members can never claim the same remaining share.
+ *  - Every mutation is one IndexedDB read-write transaction (read → validate → write), which is
+ *    serialized across tabs — the same guarantee as the `join_request` SQL function's row lock:
+ *    two members can never claim the same remaining share (see ./store.ts).
  *  - Authorization mirrors the Postgres RLS policies: you only see/act on your space's requests.
- *  - Notifications are created "server-side" here, like the SQL triggers do.
+ *  - Notifications are created "server-side" here, like the SQL triggers do. They carry structured
+ *    `params` so every client renders them in its own language; `title`/`body` are English fallbacks.
+ *  - Errors carry a translation key + params for the same reason.
  *  - Changes are broadcast to other tabs via BroadcastChannel (stand-in for Supabase Realtime).
  */
-import { ApiError, type DataApi, type RealtimeEvent, type Session, type Table } from "@/api/types";
-import { buildSeed, DB_VERSION, DEFAULT_PREFS, DEFAULT_USER_ID, type DemoDb } from "@/data/seed";
-import { claimedUnits, formatUnits, shareCost, splitCosts } from "@/lib/share-math";
-import { firstName, formatMoney, uid } from "@/lib/utils";
-import type { AppNotification, NotificationPrefs, NotificationType, RequestView, SharingRequest } from "@/types";
+import { ApiError, type ApiErrorCode, type DataApi, type RealtimeEvent, type Session, type Table } from "@/api/types";
+import { DEFAULT_PREFS, type DemoDb } from "@/data/seed";
+import { clearStore, transact } from "./store";
+import { claimedUnits, shareCost, splitCosts } from "@/lib/share-math";
+import { firstName, uid } from "@/lib/utils";
+import type { AppNotification, NotificationParams, NotificationPrefs, NotificationType, RequestView, SharingRequest } from "@/types";
 
-const DB_KEY = "sharebite:db";
-const SESSION_KEY = "sharebite:session-user";
+export const SESSION_KEY = "sharebite:session-user";
 const CHANNEL = "sharebite:realtime";
-const LOCK = "sharebite:db-lock";
 
-const latency = () => new Promise((r) => setTimeout(r, 120 + Math.random() * 180));
-
-function load(): DemoDb {
-  try {
-    const raw = localStorage.getItem(DB_KEY);
-    if (raw) {
-      const db = JSON.parse(raw) as DemoDb;
-      if (db.version === DB_VERSION) return db;
-    }
-  } catch {
-    /* fall through to reseed */
-  }
-  const db = buildSeed();
-  save(db);
-  return db;
-}
-
-function save(db: DemoDb) {
-  localStorage.setItem(DB_KEY, JSON.stringify(db));
-}
-
-function withLock<T>(fn: () => Promise<T>): Promise<T> {
-  if (typeof navigator !== "undefined" && navigator.locks) {
-    return navigator.locks.request(LOCK, { mode: "exclusive" }, fn) as Promise<T>;
-  }
-  return fn();
-}
+/** Simulated network latency so loading states are visible. Disabled under unit tests. */
+const LATENCY = import.meta.env.MODE === "test" ? 0 : 120;
+const latency = () => (LATENCY ? new Promise((r) => setTimeout(r, LATENCY + Math.random() * 180)) : Promise.resolve());
 
 const PREF_FOR: Record<NotificationType, keyof NotificationPrefs> = {
   new_request: "new_requests",
@@ -61,6 +38,47 @@ const PREF_FOR: Record<NotificationType, keyof NotificationPrefs> = {
   message: "messages",
 };
 
+/** English fallbacks for error keys (the UI translates by key). */
+const ERROR_TEXT: Record<string, string> = {
+  unauthorized: "Please sign in.",
+  notMember: "Not a member of this space.",
+  notFound: "Request not found.",
+  nameRequired: "Give the item a name.",
+  priceRequired: "Price must be greater than zero.",
+  unitsMin: "The item must be splittable into at least 2 parts.",
+  creatorShare: "Keep some of the item available for others.",
+  deadlineFuture: "The deadline must be in the future.",
+  notOpen: "This request is no longer accepting members.",
+  deadlinePassed: "The deadline has passed.",
+  unitsInvalid: "Choose at least 1 unit.",
+  creatorAll: "Leave some for others — or just buy it yourself!",
+  onlyAvailable: "Only part of the item is still available — someone may have just joined. Try a smaller share.",
+  nothingLeft: "Someone just claimed the rest of this item.",
+  notParticipant: "You're not part of this request.",
+  creatorCantLeave: "Creators can cancel the request instead.",
+  cantLeaveNow: "You can't leave once the purchase has started.",
+  onlyParticipantsBuy: "Only participants can buy this item.",
+  notMatched: "The item needs to be fully matched first.",
+  notPurchasing: "This request isn't being purchased.",
+  onlyBuyerConfirm: "Only the buyer or creator can confirm the purchase.",
+  amountRequired: "Enter the amount you paid.",
+  onlyCreatorCancel: "Only the creator can cancel this request.",
+  alreadyClosed: "This request is already closed.",
+  onlyBuyerPaid: "Only the buyer or that member can update payment.",
+  participantNotFound: "Participant not found.",
+  joinToChat: "Join the request to chat with its members.",
+  messageEmpty: "Message is empty.",
+  messageTooLong: "Message is too long.",
+};
+
+function fail(key: string, code: ApiErrorCode = "invalid", params?: Record<string, string | number>): never {
+  throw new ApiError(ERROR_TEXT[key] ?? key, code, key, params);
+}
+
+const unitParams = (r: SharingRequest, units: number) => ({ units, mode: r.share_mode, unit: r.unit_label });
+const fmtUnitsEn = (r: SharingRequest, units: number) => (r.share_mode === "percent" ? `${units}%` : `${units} ${r.unit_label}`);
+const usd = (cents: number) => `$${(cents / 100).toFixed(2)}`;
+
 export function createDemoApi(): DataApi {
   const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(CHANNEL) : null;
   const listeners = new Set<(e: RealtimeEvent) => void>();
@@ -69,12 +87,8 @@ export function createDemoApi(): DataApi {
     channel?.postMessage(e);
   };
   channel?.addEventListener("message", (msg) => listeners.forEach((l) => l(msg.data as RealtimeEvent)));
-  // Another tab may reset the demo data; refetch everything.
-  window.addEventListener("storage", (e) => {
-    if (e.key === DB_KEY && e.newValue === null) listeners.forEach((l) => l({ tables: ["requests", "notifications", "profiles", "messages"], notifications: [] }));
-  });
 
-  const currentUserId = () => sessionStorage.getItem(SESSION_KEY) ?? DEFAULT_USER_ID;
+  const currentUserId = () => sessionStorage.getItem(SESSION_KEY);
   /** The caller is captured when the call is made (like a JWT on the request), not when it is processed. */
   let activeCaller: string | null = null;
 
@@ -83,14 +97,14 @@ export function createDemoApi(): DataApi {
     const userId = activeCaller ?? currentUserId();
     const user = db.profiles.find((p) => p.id === userId);
     const membership = db.memberships.find((m) => m.user_id === userId);
-    if (!user || !membership) throw new ApiError("Please sign in.", "unauthorized");
+    if (!user || !membership) fail("unauthorized", "unauthorized");
     return { user, spaceId: membership.space_id, role: membership.role };
   }
 
   function getReq(db: DemoDb, id: string, spaceId: string) {
     const r = db.requests.find((x) => x.id === id);
     // Same response for "doesn't exist" and "other space" so nothing leaks across spaces.
-    if (!r || r.space_id !== spaceId) throw new ApiError("Request not found.", "not_found");
+    if (!r || r.space_id !== spaceId) fail("notFound", "not_found");
     return r;
   }
 
@@ -115,7 +129,14 @@ export function createDemoApi(): DataApi {
     db: DemoDb,
     out: AppNotification[],
     recipients: string[],
-    n: { type: NotificationType; request_id: string | null; actor_id: string | null; title: string; body: string },
+    n: {
+      type: NotificationType;
+      request_id: string | null;
+      actor_id: string | null;
+      title: string;
+      body: string;
+      params: NotificationParams;
+    },
   ) {
     for (const user_id of new Set(recipients)) {
       if (user_id === n.actor_id) continue;
@@ -127,37 +148,40 @@ export function createDemoApi(): DataApi {
     }
   }
 
-  const participantIds = (db: DemoDb, requestId: string) =>
-    db.participants.filter((p) => p.request_id === requestId).map((p) => p.user_id);
+  const participantIds = (db: DemoDb, requestId: string) => db.participants.filter((p) => p.request_id === requestId).map((p) => p.user_id);
 
   /** Run a mutation transactionally: lock → fresh read → mutate → write → broadcast. */
   async function tx<T>(tables: Table[], fn: (db: DemoDb, out: AppNotification[]) => T): Promise<T> {
     const caller = currentUserId();
     await latency();
-    return withLock(async () => {
-      const db = load();
-      const out: AppNotification[] = [];
+    const out: AppNotification[] = [];
+    const result = await transact((db) => {
       activeCaller = caller;
       try {
-        const result = fn(db, out); // throws → nothing is saved (rollback)
-        save(db);
-        emit({ tables: out.length ? [...tables, "notifications"] : tables, notifications: out });
-        return result;
+        return fn(db, out); // throws → transaction aborted, nothing is saved (rollback)
       } finally {
         activeCaller = null;
       }
     });
+    // Broadcast only after the transaction committed.
+    emit({ tables: out.length ? [...tables, "notifications"] : tables, notifications: out });
+    return result;
   }
 
   async function read<T>(fn: (db: DemoDb) => T): Promise<T> {
     const caller = currentUserId();
     await latency();
-    activeCaller = caller;
-    try {
-      return fn(load());
-    } finally {
-      activeCaller = null;
-    }
+    return transact(
+      (db) => {
+        activeCaller = caller;
+        try {
+          return fn(db);
+        } finally {
+          activeCaller = null;
+        }
+      },
+      { write: false },
+    );
   }
 
   const touch = (r: SharingRequest) => (r.updated_at = new Date().toISOString());
@@ -176,6 +200,7 @@ export function createDemoApi(): DataApi {
           actor_id: null,
           title: "Request expired",
           body: `${r.item_name} reached its deadline before it was fully matched.`,
+          params: { item: r.item_name },
         });
       }
     }
@@ -186,10 +211,23 @@ export function createDemoApi(): DataApi {
     kind: "demo",
 
     async getSession(): Promise<Session | null> {
+      if (!currentUserId()) return null;
       return read((db) => {
         const { user, spaceId } = auth(db);
         return { user, space: db.spaces.find((s) => s.id === spaceId)! };
+      }).catch((e: unknown) => {
+        // A stale session (e.g. after a data reset) behaves like being signed out.
+        if (e instanceof ApiError && e.code === "unauthorized") {
+          sessionStorage.removeItem(SESSION_KEY);
+          return null;
+        }
+        throw e;
       });
+    },
+
+    async listDemoMembers() {
+      await latency();
+      return transact((db) => db.profiles.filter((p) => db.memberships.some((m) => m.user_id === p.id)), { write: false });
     },
 
     async switchUser(userId) {
@@ -198,13 +236,18 @@ export function createDemoApi(): DataApi {
 
     async signOut() {
       sessionStorage.removeItem(SESSION_KEY);
-      localStorage.removeItem(DB_KEY); // demo: "sign out" resets the sample data
+    },
+
+    async resetDemo() {
+      sessionStorage.removeItem(SESSION_KEY);
+      await clearStore();
+      emit({ tables: ["requests", "participants", "messages", "notifications", "profiles", "prefs"], notifications: [] });
     },
 
     async listMembers(spaceId) {
       return read((db) => {
         const me = auth(db);
-        if (me.spaceId !== spaceId) throw new ApiError("Not a member of this space.", "forbidden");
+        if (me.spaceId !== spaceId) fail("notMember", "forbidden");
         const ids = new Set(db.memberships.filter((m) => m.space_id === spaceId).map((m) => m.user_id));
         return db.profiles.filter((p) => ids.has(p.id));
       });
@@ -214,7 +257,7 @@ export function createDemoApi(): DataApi {
       return tx(["profiles"], (db) => {
         const { user } = auth(db);
         const p = db.profiles.find((x) => x.id === user.id)!;
-        if (patch.full_name !== undefined && !patch.full_name.trim()) throw new ApiError("Name can't be empty.");
+        if (patch.full_name !== undefined && !patch.full_name.trim()) fail("nameRequired");
         Object.assign(p, patch);
         return p;
       });
@@ -235,7 +278,7 @@ export function createDemoApi(): DataApi {
     async listRequests(spaceId) {
       return read((db) => {
         const me = auth(db);
-        if (me.spaceId !== spaceId) throw new ApiError("Not a member of this space.", "forbidden");
+        if (me.spaceId !== spaceId) fail("notMember", "forbidden");
         return db.requests.filter((r) => r.space_id === spaceId).map((r) => view(db, r));
       });
     },
@@ -247,13 +290,14 @@ export function createDemoApi(): DataApi {
     async createRequest(spaceId, input) {
       return tx(["requests", "participants"], (db, out) => {
         const me = auth(db);
-        if (me.spaceId !== spaceId) throw new ApiError("Not a member of this space.", "forbidden");
+        if (me.spaceId !== spaceId) fail("notMember", "forbidden");
         const name = input.item_name.trim();
-        if (!name) throw new ApiError("Give the item a name.");
-        if (input.total_price_cents <= 0) throw new ApiError("Price must be greater than zero.");
-        if (!Number.isInteger(input.total_units) || input.total_units < 2) throw new ApiError("The item must be splittable into at least 2 parts.");
-        if (input.creator_units < 1 || input.creator_units >= input.total_units) throw new ApiError("Keep some of the item available for others.");
-        if (new Date(input.deadline).getTime() <= Date.now()) throw new ApiError("The deadline must be in the future.");
+        if (!name) fail("nameRequired");
+        if (!Number.isInteger(input.total_price_cents) || input.total_price_cents <= 0) fail("priceRequired");
+        const totalUnits = input.share_mode === "percent" ? 100 : input.total_units;
+        if (!Number.isInteger(totalUnits) || totalUnits < 2) fail("unitsMin");
+        if (!Number.isInteger(input.creator_units) || input.creator_units < 1 || input.creator_units >= totalUnits) fail("creatorShare");
+        if (!(new Date(input.deadline).getTime() > Date.now())) fail("deadlineFuture");
 
         const now = new Date().toISOString();
         const r: SharingRequest = {
@@ -266,7 +310,7 @@ export function createDemoApi(): DataApi {
           image_url: input.image_url,
           total_price_cents: input.total_price_cents,
           share_mode: input.share_mode,
-          total_units: input.share_mode === "percent" ? 100 : input.total_units,
+          total_units: totalUnits,
           unit_label: input.share_mode === "percent" ? "%" : input.unit_label.trim() || "units",
           deadline: input.deadline,
           store: input.store?.trim() || null,
@@ -278,17 +322,26 @@ export function createDemoApi(): DataApi {
           updated_at: now,
         };
         db.requests.push(r);
-        db.participants.push({ request_id: r.id, user_id: me.user.id, units: input.creator_units, is_creator: true, has_paid: false, joined_at: now });
+        db.participants.push({
+          request_id: r.id,
+          user_id: me.user.id,
+          units: input.creator_units,
+          is_creator: true,
+          has_paid: false,
+          joined_at: now,
+        });
 
         const remaining = r.total_units - input.creator_units;
         const remainingCost = shareCost(r.total_price_cents, remaining, r.total_units);
+        const actor = firstName(me.user.full_name);
         const members = db.memberships.filter((m) => m.space_id === spaceId).map((m) => m.user_id);
         notify(db, out, members, {
           type: "new_request",
           request_id: r.id,
           actor_id: me.user.id,
           title: "New sharing request",
-          body: `${firstName(me.user.full_name)} wants to buy ${r.item_name} and is looking for someone to share the remaining ${formatUnits(remaining, r.share_mode, r.unit_label)}. Join and pay only ${formatMoney(remainingCost)}!`,
+          body: `${actor} wants to buy ${r.item_name} and is looking for someone to share the remaining ${fmtUnitsEn(r, remaining)}. Join and pay only ${usd(remainingCost)}!`,
+          params: { actor, item: r.item_name, ...unitParams(r, remaining), cost: remainingCost },
         });
         return view(db, r);
       });
@@ -298,37 +351,42 @@ export function createDemoApi(): DataApi {
       return tx(["requests", "participants"], (db, out) => {
         const me = auth(db);
         const r = getReq(db, id, me.spaceId);
-        if (r.status !== "open") throw new ApiError("This request is no longer accepting members.", "conflict");
-        if (new Date(r.deadline).getTime() <= Date.now()) throw new ApiError("The deadline has passed.", "conflict");
-        if (!Number.isInteger(units) || units < 1) throw new ApiError("Choose at least 1 unit.");
+        if (r.status !== "open") fail("notOpen", "conflict");
+        if (new Date(r.deadline).getTime() <= Date.now()) fail("deadlinePassed", "conflict");
+        if (!Number.isInteger(units) || units < 1) fail("unitsInvalid");
 
         const existing = db.participants.find((p) => p.request_id === id && p.user_id === me.user.id);
         const others = claimedUnits(db.participants.filter((p) => p.request_id === id && p.user_id !== me.user.id));
         const available = r.total_units - others;
-        if (existing?.is_creator && units >= r.total_units) throw new ApiError("Leave some for others — or just buy it yourself!");
+        if (existing?.is_creator && units >= r.total_units) fail("creatorAll");
         if (units > available) {
           // Someone else claimed it first: the lock + fresh read catches the race.
-          throw new ApiError(
-            available > 0
-              ? `Only ${formatUnits(available, r.share_mode, r.unit_label)} is still available — someone may have just joined. Try a smaller share.`
-              : "Someone just claimed the rest of this item.",
-            "conflict",
-          );
+          if (available > 0) fail("onlyAvailable", "conflict", unitParams(r, available));
+          fail("nothingLeft", "conflict");
         }
 
         if (existing) existing.units = units;
-        else db.participants.push({ request_id: id, user_id: me.user.id, units, is_creator: false, has_paid: false, joined_at: new Date().toISOString() });
+        else
+          db.participants.push({
+            request_id: id,
+            user_id: me.user.id,
+            units,
+            is_creator: false,
+            has_paid: false,
+            joined_at: new Date().toISOString(),
+          });
 
-        const total = others + units;
-        const remaining = r.total_units - total;
+        const remaining = r.total_units - others - units;
         const cost = shareCost(r.total_price_cents, units, r.total_units);
+        const actor = firstName(me.user.full_name);
         const recipients = participantIds(db, id);
         notify(db, out, recipients, {
           type: "joined",
           request_id: id,
           actor_id: me.user.id,
-          title: existing ? `${firstName(me.user.full_name)} changed their share` : `${firstName(me.user.full_name)} joined ${r.item_name}`,
-          body: `${firstName(me.user.full_name)} claimed ${formatUnits(units, r.share_mode, r.unit_label)} for ${formatMoney(cost)}. ${remaining > 0 ? `${formatUnits(remaining, r.share_mode, r.unit_label)} left.` : "Nothing left to claim."}`,
+          title: existing ? `${actor} changed their share` : `${actor} joined ${r.item_name}`,
+          body: `${actor} claimed ${fmtUnitsEn(r, units)} for ${usd(cost)}. ${remaining > 0 ? `${fmtUnitsEn(r, remaining)} left.` : "Nothing left to claim."}`,
+          params: { actor, item: r.item_name, ...unitParams(r, units), cost, remaining, changed: !!existing },
         });
         if (remaining === 0) {
           r.status = "fully_matched";
@@ -338,6 +396,7 @@ export function createDemoApi(): DataApi {
             actor_id: null,
             title: "Fully matched! 🎉",
             body: `${r.item_name} is 100% claimed. Decide who buys it in the chat.`,
+            params: { item: r.item_name },
           });
         }
         touch(r);
@@ -350,18 +409,20 @@ export function createDemoApi(): DataApi {
         const me = auth(db);
         const r = getReq(db, id, me.spaceId);
         const p = db.participants.find((x) => x.request_id === id && x.user_id === me.user.id);
-        if (!p) throw new ApiError("You're not part of this request.");
-        if (p.is_creator) throw new ApiError("Creators can cancel the request instead.");
-        if (r.status !== "open" && r.status !== "fully_matched") throw new ApiError("You can't leave once the purchase has started.", "conflict");
+        if (!p) fail("notParticipant");
+        if (p.is_creator) fail("creatorCantLeave");
+        if (r.status !== "open" && r.status !== "fully_matched") fail("cantLeaveNow", "conflict");
         db.participants = db.participants.filter((x) => x !== p);
         if (r.status === "fully_matched") r.status = "open";
         touch(r);
+        const actor = firstName(me.user.full_name);
         notify(db, out, participantIds(db, id), {
           type: "left",
           request_id: id,
           actor_id: me.user.id,
-          title: `${firstName(me.user.full_name)} left ${r.item_name}`,
-          body: `${formatUnits(p.units, r.share_mode, r.unit_label)} is available again.`,
+          title: `${actor} left ${r.item_name}`,
+          body: `${fmtUnitsEn(r, p.units)} is available again.`,
+          params: { actor, item: r.item_name, ...unitParams(r, p.units) },
         });
         return view(db, r);
       });
@@ -371,17 +432,19 @@ export function createDemoApi(): DataApi {
       return tx(["requests"], (db, out) => {
         const me = auth(db);
         const r = getReq(db, id, me.spaceId);
-        if (!participantIds(db, id).includes(me.user.id)) throw new ApiError("Only participants can buy this item.", "forbidden");
-        if (r.status !== "fully_matched") throw new ApiError("The item needs to be fully matched first.", "conflict");
+        if (!participantIds(db, id).includes(me.user.id)) fail("onlyParticipantsBuy", "forbidden");
+        if (r.status !== "fully_matched") fail("notMatched", "conflict");
         r.status = "purchasing";
         r.purchaser_id = me.user.id;
         touch(r);
+        const actor = firstName(me.user.full_name);
         notify(db, out, participantIds(db, id), {
           type: "purchasing",
           request_id: id,
           actor_id: me.user.id,
           title: "Purchase in progress",
-          body: `${firstName(me.user.full_name)} is buying ${r.item_name}. Check the chat for pickup details.`,
+          body: `${actor} is buying ${r.item_name}. Check the chat for pickup details.`,
+          params: { actor, item: r.item_name },
         });
         return view(db, r);
       });
@@ -391,16 +454,27 @@ export function createDemoApi(): DataApi {
       return tx(["requests", "purchases", "participants"], (db, out) => {
         const me = auth(db);
         const r = getReq(db, id, me.spaceId);
-        if (r.status !== "purchasing") throw new ApiError("This request isn't being purchased.", "conflict");
-        if (me.user.id !== r.purchaser_id && me.user.id !== r.creator_id) throw new ApiError("Only the buyer or creator can confirm the purchase.", "forbidden");
-        if (!Number.isInteger(actualTotalCents) || actualTotalCents <= 0) throw new ApiError("Enter the amount you paid.");
-        db.purchases.push({ id: uid(), request_id: id, purchaser_id: r.purchaser_id!, actual_total_cents: actualTotalCents, purchased_at: new Date().toISOString(), note: note?.trim() || null });
+        if (r.status !== "purchasing") fail("notPurchasing", "conflict");
+        if (me.user.id !== r.purchaser_id && me.user.id !== r.creator_id) fail("onlyBuyerConfirm", "forbidden");
+        if (!Number.isInteger(actualTotalCents) || actualTotalCents <= 0) fail("amountRequired");
+        db.purchases.push({
+          id: uid(),
+          request_id: id,
+          purchaser_id: r.purchaser_id!,
+          actual_total_cents: actualTotalCents,
+          purchased_at: new Date().toISOString(),
+          note: note?.trim() || null,
+        });
         r.status = "completed";
         touch(r);
         // The buyer has obviously paid their own part.
         const buyer = db.participants.find((p) => p.request_id === id && p.user_id === r.purchaser_id);
         if (buyer) buyer.has_paid = true;
-        const parts = splitCosts(actualTotalCents, r.total_units, db.participants.filter((p) => p.request_id === id));
+        const parts = splitCosts(
+          actualTotalCents,
+          r.total_units,
+          db.participants.filter((p) => p.request_id === id),
+        );
         const buyerName = firstName(db.profiles.find((p) => p.id === r.purchaser_id)!.full_name);
         for (const p of parts) {
           notify(db, out, [p.user_id], {
@@ -408,7 +482,8 @@ export function createDemoApi(): DataApi {
             request_id: id,
             actor_id: me.user.id,
             title: "Purchase confirmed",
-            body: `${r.item_name} was bought for ${formatMoney(actualTotalCents)}. Your share: ${formatMoney(p.cost_cents)} — settle up with ${buyerName}.`,
+            body: `${r.item_name} was bought for ${usd(actualTotalCents)}. Your share: ${usd(p.cost_cents)} — settle up with ${buyerName}.`,
+            params: { item: r.item_name, total: actualTotalCents, share: p.cost_cents, buyer: buyerName },
           });
         }
         return view(db, r);
@@ -419,16 +494,18 @@ export function createDemoApi(): DataApi {
       return tx(["requests"], (db, out) => {
         const me = auth(db);
         const r = getReq(db, id, me.spaceId);
-        if (r.creator_id !== me.user.id && me.role !== "admin") throw new ApiError("Only the creator can cancel this request.", "forbidden");
-        if (!["open", "fully_matched", "purchasing"].includes(r.status)) throw new ApiError("This request is already closed.", "conflict");
+        if (r.creator_id !== me.user.id && me.role !== "admin") fail("onlyCreatorCancel", "forbidden");
+        if (!["open", "fully_matched", "purchasing"].includes(r.status)) fail("alreadyClosed", "conflict");
         r.status = "cancelled";
         touch(r);
+        const actor = firstName(me.user.full_name);
         notify(db, out, participantIds(db, id), {
           type: "cancelled",
           request_id: id,
           actor_id: me.user.id,
           title: "Request cancelled",
-          body: `${firstName(me.user.full_name)} cancelled ${r.item_name}. No payment is needed.`,
+          body: `${actor} cancelled ${r.item_name}. No payment is needed.`,
+          params: { actor, item: r.item_name },
         });
         return view(db, r);
       });
@@ -439,9 +516,9 @@ export function createDemoApi(): DataApi {
         const me = auth(db);
         const r = getReq(db, id, me.spaceId);
         // The participant themselves, or the buyer who received the money, can tick it.
-        if (me.user.id !== userId && me.user.id !== r.purchaser_id) throw new ApiError("Only the buyer or that member can update payment.", "forbidden");
+        if (me.user.id !== userId && me.user.id !== r.purchaser_id) fail("onlyBuyerPaid", "forbidden");
         const p = db.participants.find((x) => x.request_id === id && x.user_id === userId);
-        if (!p) throw new ApiError("Participant not found.", "not_found");
+        if (!p) fail("participantNotFound", "not_found");
         p.has_paid = paid;
         return view(db, r);
       });
@@ -460,18 +537,21 @@ export function createDemoApi(): DataApi {
       return tx(["messages"], (db, out) => {
         const me = auth(db);
         const r = getReq(db, requestId, me.spaceId);
-        if (!participantIds(db, requestId).includes(me.user.id)) throw new ApiError("Join the request to chat with its members.", "forbidden");
+        if (!participantIds(db, requestId).includes(me.user.id)) fail("joinToChat", "forbidden");
         const text = body.trim();
-        if (!text) throw new ApiError("Message is empty.");
-        if (text.length > 1000) throw new ApiError("Message is too long.");
+        if (!text) fail("messageEmpty");
+        if (text.length > 1000) fail("messageTooLong");
         const m = { id: uid(), request_id: requestId, user_id: me.user.id, body: text, created_at: new Date().toISOString() };
         db.messages.push(m);
+        const actor = firstName(me.user.full_name);
+        const preview = text.length > 120 ? text.slice(0, 117) + "…" : text;
         notify(db, out, participantIds(db, requestId), {
           type: "message",
           request_id: requestId,
           actor_id: me.user.id,
-          title: `${firstName(me.user.full_name)} · ${r.item_name}`,
-          body: text.length > 120 ? text.slice(0, 117) + "…" : text,
+          title: `${actor} · ${r.item_name}`,
+          body: preview,
+          params: { actor, item: r.item_name, text: preview },
         });
         return m;
       });
@@ -500,9 +580,8 @@ export function createDemoApi(): DataApi {
     },
 
     async runMaintenance() {
-      await withLock(async () => {
-        const db = load();
-        const out: AppNotification[] = [];
+      const out: AppNotification[] = [];
+      const changed = await transact((db) => {
         let changed = expireOverdue(db, out);
         const soon = Date.now() + 60 * 60000;
         for (const r of db.requests) {
@@ -515,15 +594,14 @@ export function createDemoApi(): DataApi {
               request_id: r.id,
               actor_id: null,
               title: "Deadline in under an hour ⏰",
-              body: `${r.item_name} still has ${formatUnits(remaining, r.share_mode, r.unit_label)} unclaimed. Share it with your desk neighbours!`,
+              body: `${r.item_name} still has ${fmtUnitsEn(r, remaining)} unclaimed. Share it with your desk neighbours!`,
+              params: { item: r.item_name, ...unitParams(r, remaining) },
             });
           }
         }
-        if (changed) {
-          save(db);
-          emit({ tables: ["requests", "notifications"], notifications: out });
-        }
+        return changed;
       });
+      if (changed) emit({ tables: ["requests", "notifications"], notifications: out });
     },
 
     subscribe(handler) {

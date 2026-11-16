@@ -3,6 +3,7 @@ import type {
   CoworkingSpace,
   Membership,
   Message,
+  NotificationParams,
   NotificationPrefs,
   Participant,
   Profile,
@@ -23,7 +24,7 @@ export interface DemoDb {
   prefs: Record<string, NotificationPrefs>;
 }
 
-export const DB_VERSION = 1;
+export const DB_VERSION = 2;
 export const DEFAULT_USER_ID = "u-jordan";
 
 export const DEFAULT_PREFS: NotificationPrefs = {
@@ -79,6 +80,11 @@ export function buildSeed(nowMs = Date.now()): DemoDb {
     role: i === 5 ? "admin" : "member",
     joined_at: p.created_at,
   }));
+
+  // A second, unrelated coworking space: its members and requests must stay invisible to Juniper Works.
+  const otherSpace: CoworkingSpace = { id: "s-north", name: "Northside Hub", city: "Harbor Street 12" };
+  profiles.push({ id: "u-omar", full_name: "Omar Haddad", title: "Architect", avatar_color: "#0891b2", bio: "", created_at: h(-24 * 30) });
+  memberships.push({ user_id: "u-omar", space_id: otherSpace.id, role: "member", joined_at: h(-24 * 30) });
 
   const requests: SharingRequest[] = [];
   const participants: Participant[] = [];
@@ -144,7 +150,10 @@ export function buildSeed(nowMs = Date.now()): DemoDb {
       deadline: at(50),
       store: "FreshMart on Elm St",
     },
-    [["u-hana", 25], ["u-zoe", 25]],
+    [
+      ["u-hana", 25],
+      ["u-zoe", 25],
+    ],
     180,
   );
   req(
@@ -161,7 +170,10 @@ export function buildSeed(nowMs = Date.now()): DemoDb {
       deadline: tomorrowAt(10),
       store: "Farmers market stall",
     },
-    [["u-priya", 6], ["u-sam", 3]],
+    [
+      ["u-priya", 6],
+      ["u-sam", 3],
+    ],
     240,
   );
   req(
@@ -178,7 +190,10 @@ export function buildSeed(nowMs = Date.now()): DemoDb {
       deadline: tomorrowAt(16),
       store: "Wholesale Club",
     },
-    [["u-sam", 2], ["u-jordan", 2]],
+    [
+      ["u-sam", 2],
+      ["u-jordan", 2],
+    ],
     300,
   );
   req(
@@ -193,7 +208,11 @@ export function buildSeed(nowMs = Date.now()): DemoDb {
       store: "Little Kiln Roasters",
       status: "fully_matched",
     },
-    [["u-mia", 50], ["u-jordan", 25], ["u-leo", 25]],
+    [
+      ["u-mia", 50],
+      ["u-jordan", 25],
+      ["u-leo", 25],
+    ],
     600,
   );
   req(
@@ -209,7 +228,11 @@ export function buildSeed(nowMs = Date.now()): DemoDb {
       status: "purchasing",
       purchaser_id: "u-jonas",
     },
-    [["u-jonas", 40], ["u-priya", 30], ["u-jordan", 30]],
+    [
+      ["u-jonas", 40],
+      ["u-priya", 30],
+      ["u-jordan", 30],
+    ],
     1500,
   );
   req(
@@ -243,7 +266,10 @@ export function buildSeed(nowMs = Date.now()): DemoDb {
       deadline: tomorrowAt(9),
       store: "FreshMart on Elm St",
     },
-    [["u-jordan", 2], ["u-mia", 2]],
+    [
+      ["u-jordan", 2],
+      ["u-mia", 2],
+    ],
     120,
   );
   req(
@@ -259,7 +285,10 @@ export function buildSeed(nowMs = Date.now()): DemoDb {
       unit_label: "batteries",
       deadline: h(30),
     },
-    [["u-zoe", 8], ["u-hana", 4]],
+    [
+      ["u-zoe", 8],
+      ["u-hana", 4],
+    ],
     400,
   );
   req(
@@ -275,10 +304,21 @@ export function buildSeed(nowMs = Date.now()): DemoDb {
       purchaser_id: "u-jordan",
       store: "Crumb & Co. Bakery",
     },
-    [["u-jordan", 50, true], ["u-alex", 25, true], ["u-mia", 25, true]],
+    [
+      ["u-jordan", 50, true],
+      ["u-alex", 25, true],
+      ["u-mia", 25, true],
+    ],
     60 * 30,
   );
-  purchases.push({ id: "p-pastries", request_id: "r-pastries", purchaser_id: "u-jordan", actual_total_cents: 1480, purchased_at: h(-27), note: "Got the last box — $1.20 off!" });
+  purchases.push({
+    id: "p-pastries",
+    request_id: "r-pastries",
+    purchaser_id: "u-jordan",
+    actual_total_cents: 1480,
+    purchased_at: h(-27),
+    note: "Got the last box — $1.20 off!",
+  });
   req(
     {
       id: "r-kombucha",
@@ -294,10 +334,21 @@ export function buildSeed(nowMs = Date.now()): DemoDb {
       status: "completed",
       purchaser_id: "u-zoe",
     },
-    [["u-zoe", 6, true], ["u-jordan", 4, true], ["u-sam", 2, true]],
+    [
+      ["u-zoe", 6, true],
+      ["u-jordan", 4, true],
+      ["u-sam", 2, true],
+    ],
     60 * 24 * 7,
   );
-  purchases.push({ id: "p-kombucha", request_id: "r-kombucha", purchaser_id: "u-zoe", actual_total_cents: 3000, purchased_at: h(-24 * 6), note: null });
+  purchases.push({
+    id: "p-kombucha",
+    request_id: "r-kombucha",
+    purchaser_id: "u-zoe",
+    actual_total_cents: 3000,
+    purchased_at: h(-24 * 6),
+    note: null,
+  });
   req(
     {
       id: "r-paper",
@@ -331,36 +382,144 @@ export function buildSeed(nowMs = Date.now()): DemoDb {
   );
 
   const messages: Message[] = [
-    { id: "m1", request_id: "r-coffee", user_id: "u-mia", body: "We're fully matched 🎉 Who wants to grab it? The roastery is two blocks away.", created_at: at(-50) },
+    {
+      id: "m1",
+      request_id: "r-coffee",
+      user_id: "u-mia",
+      body: "We're fully matched 🎉 Who wants to grab it? The roastery is two blocks away.",
+      created_at: at(-50),
+    },
     { id: "m2", request_id: "r-coffee", user_id: "u-leo", body: "I can't today — in calls until 6.", created_at: at(-42) },
-    { id: "m3", request_id: "r-coffee", user_id: "u-mia", body: "No worries. Jordan, could you? Otherwise I'll go tomorrow morning.", created_at: at(-40) },
-    { id: "m4", request_id: "r-soap", user_id: "u-jonas", body: "Heading to the refill station at lunch. I'll leave it on the kitchen shelf with your names.", created_at: at(-90) },
-    { id: "m5", request_id: "r-soap", user_id: "u-priya", body: "Amazing, thanks! I'll send you my part once you post the receipt.", created_at: at(-85) },
+    {
+      id: "m3",
+      request_id: "r-coffee",
+      user_id: "u-mia",
+      body: "No worries. Jordan, could you? Otherwise I'll go tomorrow morning.",
+      created_at: at(-40),
+    },
+    {
+      id: "m4",
+      request_id: "r-soap",
+      user_id: "u-jonas",
+      body: "Heading to the refill station at lunch. I'll leave it on the kitchen shelf with your names.",
+      created_at: at(-90),
+    },
+    {
+      id: "m5",
+      request_id: "r-soap",
+      user_id: "u-priya",
+      body: "Amazing, thanks! I'll send you my part once you post the receipt.",
+      created_at: at(-85),
+    },
     { id: "m6", request_id: "r-pastries", user_id: "u-alex", body: "Paid you, thanks Jordan! 🥐", created_at: h(-25) },
   ];
+
+  req(
+    {
+      id: "r-north-coffee",
+      space_id: otherSpace.id,
+      creator_id: "u-omar",
+      item_name: "Espresso beans, 500g",
+      description: "Northside Hub only.",
+      category: "beverages",
+      total_price_cents: 1400,
+      deadline: h(20),
+    },
+    [["u-omar", 50]],
+    60,
+  );
 
   const n = (
     id: string,
     type: AppNotification["type"],
     request_id: string,
-    actor_id: string,
+    actor_id: string | null,
     title: string,
     body: string,
+    params: NotificationParams,
     minsAgo: number,
     read = false,
-  ): AppNotification => ({ id, user_id: DEFAULT_USER_ID, request_id, actor_id, type, title, body, read, created_at: at(-minsAgo) });
+  ): AppNotification => ({ id, user_id: DEFAULT_USER_ID, request_id, actor_id, type, title, body, params, read, created_at: at(-minsAgo) });
 
   const notifications: AppNotification[] = [
-    n("n1", "new_request", "r-bread", "u-alex", "New sharing request", "Alex wants to buy Sourdough loaf and is looking for someone to share the remaining 50%. Join and pay only $3.00!", 35),
-    n("n2", "new_request", "r-sticky", "u-leo", "New sharing request", "Leo wants to buy Sticky notes mega pack and is looking for someone to share the remaining 16 pads. Join from just $0.75!", 90),
-    n("n3", "joined", "r-bananas", "u-mia", "Mia joined your request", "Mia claimed 2 bananas of Bananas (bunch of 6) for $0.80. 2 bananas left.", 105),
-    n("n4", "fully_matched", "r-coffee", "u-leo", "Fully matched!", "Ethiopian coffee beans, 1kg is 100% claimed. Coordinate the purchase in the chat.", 55, true),
-    n("n5", "purchasing", "r-soap", "u-jonas", "Purchase in progress", "Jonas is buying Eco dish soap refill, 5L. Your share is about $4.80.", 95, true),
-    n("n6", "purchase_confirmed", "r-pastries", "u-jordan", "Purchase confirmed", "Bakery pastry box was bought for $14.80. Your share: $7.40.", 60 * 27, true),
+    n(
+      "n1",
+      "new_request",
+      "r-bread",
+      "u-alex",
+      "New sharing request",
+      "Alex wants to buy Sourdough loaf and is looking for someone to share the remaining 50%. Join and pay only $3.00!",
+      { actor: "Alex", item: "Sourdough loaf", units: 50, mode: "percent", unit: "%", cost: 300 },
+      35,
+    ),
+    n(
+      "n2",
+      "new_request",
+      "r-sticky",
+      "u-leo",
+      "New sharing request",
+      "Leo wants to buy Sticky notes mega pack and is looking for someone to share the remaining 16 pads. Join and pay only $12.00!",
+      { actor: "Leo", item: "Sticky notes mega pack", units: 16, mode: "quantity", unit: "pads", cost: 1200 },
+      90,
+    ),
+    n(
+      "n3",
+      "joined",
+      "r-bananas",
+      "u-mia",
+      "Mia joined Bananas (bunch of 6)",
+      "Mia claimed 2 bananas for $0.80. 2 bananas left.",
+      { actor: "Mia", item: "Bananas (bunch of 6)", units: 2, mode: "quantity", unit: "bananas", cost: 80, remaining: 2, changed: false },
+      105,
+    ),
+    n(
+      "n4",
+      "fully_matched",
+      "r-coffee",
+      null,
+      "Fully matched! 🎉",
+      "Ethiopian coffee beans, 1kg is 100% claimed. Decide who buys it in the chat.",
+      { item: "Ethiopian coffee beans, 1kg" },
+      55,
+      true,
+    ),
+    n(
+      "n5",
+      "purchasing",
+      "r-soap",
+      "u-jonas",
+      "Purchase in progress",
+      "Jonas is buying Eco dish soap refill, 5L. Check the chat for pickup details.",
+      { actor: "Jonas", item: "Eco dish soap refill, 5L" },
+      95,
+      true,
+    ),
+    n(
+      "n6",
+      "purchase_confirmed",
+      "r-pastries",
+      "u-jordan",
+      "Purchase confirmed",
+      "Bakery pastry box was bought for $14.80. Your share: $7.40.",
+      { item: "Bakery pastry box", total: 1480, share: 740, buyer: "Jordan" },
+      60 * 27,
+      true,
+    ),
   ];
 
   const prefs: Record<string, NotificationPrefs> = {};
   for (const p of profiles) prefs[p.id] = { ...DEFAULT_PREFS };
 
-  return { version: DB_VERSION, profiles, spaces: [space], memberships, requests, participants, messages, notifications, purchases, prefs };
+  return {
+    version: DB_VERSION,
+    profiles,
+    spaces: [space, otherSpace],
+    memberships,
+    requests,
+    participants,
+    messages,
+    notifications,
+    purchases,
+    prefs,
+  };
 }

@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tansta
 import { toast } from "sonner";
 import { api } from "@/api";
 import { useSession } from "@/context/session";
+import i18n from "@/i18n";
+import { translateError } from "@/lib/notifications";
 import type { CreateRequestInput, NotificationPrefs, Profile, RequestView } from "@/types";
 
 export const qk = {
@@ -56,7 +58,7 @@ function storeRequest(qc: QueryClient, r: RequestView) {
   void qc.invalidateQueries({ queryKey: ["requests"] });
 }
 
-const onError = (e: unknown) => toast.error(e instanceof Error ? e.message : "Something went wrong.");
+const onError = (e: unknown) => toast.error(translateError(e, i18n.t));
 
 function useRequestMutation<V>(fn: (v: V) => Promise<RequestView>, success?: (r: RequestView, v: V) => void) {
   const qc = useQueryClient();
@@ -80,18 +82,27 @@ export const useCreateRequest = () => {
   return useRequestMutation((input: CreateRequestInput) => api.createRequest(space.id, input));
 };
 
-export const useJoinRequest = () =>
-  useRequestMutation(({ id, units }: { id: string; units: number }) => api.joinRequest(id, units));
+export const useJoinRequest = () => useRequestMutation(({ id, units }: { id: string; units: number }) => api.joinRequest(id, units));
 export const useLeaveRequest = () =>
-  useRequestMutation(({ id }: { id: string }) => api.leaveRequest(id), () => toast("You left the request. Your share is available again."));
+  useRequestMutation(
+    ({ id }: { id: string }) => api.leaveRequest(id),
+    () => toast(i18n.t("actions.toastLeft")),
+  );
 export const useStartPurchase = () =>
-  useRequestMutation(({ id }: { id: string }) => api.startPurchase(id), () => toast.success("You're the buyer! Let the group know in the chat."));
+  useRequestMutation(
+    ({ id }: { id: string }) => api.startPurchase(id),
+    () => toast.success(i18n.t("actions.toastBuyer")),
+  );
 export const useCompletePurchase = () =>
-  useRequestMutation(({ id, cents, note }: { id: string; cents: number; note: string | null }) => api.completePurchase(id, cents, note), () =>
-    toast.success("Purchase confirmed. Everyone's share has been updated."),
+  useRequestMutation(
+    ({ id, cents, note }: { id: string; cents: number; note: string | null }) => api.completePurchase(id, cents, note),
+    () => toast.success(i18n.t("actions.toastCompleted")),
   );
 export const useCancelRequest = () =>
-  useRequestMutation(({ id }: { id: string }) => api.cancelRequest(id), () => toast("Request cancelled. Participants were notified."));
+  useRequestMutation(
+    ({ id }: { id: string }) => api.cancelRequest(id),
+    () => toast(i18n.t("actions.toastCancelled")),
+  );
 export const useSetPaid = () =>
   useRequestMutation(({ id, userId, paid }: { id: string; userId: string; paid: boolean }) => api.setPaid(id, userId, paid));
 
@@ -108,7 +119,10 @@ export function useMarkRead() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => api.markNotificationRead(id),
-    onMutate: (id) => qc.setQueryData(qk.notifications, (l: { id: string; read: boolean }[] | undefined) => l?.map((n) => (n.id === id ? { ...n, read: true } : n))),
+    onMutate: (id) =>
+      qc.setQueryData(qk.notifications, (l: { id: string; read: boolean }[] | undefined) =>
+        l?.map((n) => (n.id === id ? { ...n, read: true } : n)),
+      ),
     onSettled: () => qc.invalidateQueries({ queryKey: qk.notifications }),
   });
 }
@@ -134,9 +148,9 @@ export function useUpdatePrefs() {
 export function useUpdateProfile() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (patch: Partial<Pick<Profile, "full_name" | "title" | "bio" | "avatar_color">>) => api.updateProfile(patch),
+    mutationFn: (patch: Partial<Pick<Profile, "full_name" | "title" | "bio" | "avatar_color" | "locale">>) => api.updateProfile(patch),
     onSuccess: () => {
-      toast.success("Profile saved");
+      toast.success(i18n.t("profile.saved"));
       return qc.invalidateQueries();
     },
     onError,

@@ -1,13 +1,31 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlarmClock, Ban, BellOff, CheckCheck, CircleCheck, Hourglass, MessageCircle, PartyPopper, ShoppingBag, Sparkles, UserMinus, UserPlus, type LucideIcon } from "lucide-react";
+import {
+  AlarmClock,
+  Ban,
+  BellOff,
+  CheckCheck,
+  CircleCheck,
+  Hourglass,
+  MessageCircle,
+  PartyPopper,
+  ShoppingBag,
+  Sparkles,
+  UserMinus,
+  UserPlus,
+  type LucideIcon,
+} from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Card, Skeleton } from "@/components/ui/primitives";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/radix";
 import { EmptyState, MemberAvatar, PageHeader } from "@/components/requests/bits";
 import { useMarkAllRead, useMarkRead, useMembers, useNotifications } from "@/hooks/queries";
+import { formatNumber } from "@/i18n/format";
+import { groupByDay, type DayGroup } from "@/lib/notification-groups";
+import { renderNotification } from "@/lib/notifications";
 import { cn, timeAgo } from "@/lib/utils";
-import type { AppNotification, NotificationType } from "@/types";
+import type { NotificationType } from "@/types";
 
 const ICONS: Record<NotificationType, { icon: LucideIcon; cls: string }> = {
   new_request: { icon: Sparkles, cls: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" },
@@ -22,23 +40,14 @@ const ICONS: Record<NotificationType, { icon: LucideIcon; cls: string }> = {
   message: { icon: MessageCircle, cls: "bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300" },
 };
 
-function group(list: AppNotification[]) {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const yesterday = today.getTime() - 864e5;
-  const groups: { label: string; items: AppNotification[] }[] = [
-    { label: "Today", items: [] },
-    { label: "Yesterday", items: [] },
-    { label: "Earlier", items: [] },
-  ];
-  for (const n of list) {
-    const t = new Date(n.created_at).getTime();
-    groups[t >= today.getTime() ? 0 : t >= yesterday ? 1 : 2]!.items.push(n);
-  }
-  return groups.filter((g) => g.items.length);
-}
+const GROUP_LABEL: Record<DayGroup, string> = {
+  today: "notifications.today",
+  yesterday: "notifications.yesterday",
+  earlier: "notifications.earlier",
+};
 
 export function NotificationsPage() {
+  const { t } = useTranslation();
   const { data, isPending } = useNotifications();
   const { data: members } = useMembers();
   const markRead = useMarkRead();
@@ -53,18 +62,21 @@ export function NotificationsPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader
-        title="Notifications"
-        description={unread ? `You have ${unread} unread ${unread === 1 ? "update" : "updates"}.` : "You're all caught up."}
+        title={t("notifications.title")}
+        description={unread ? t("notifications.unreadSummary", { count: unread }) : t("notifications.caughtUp")}
         actions={
           <Button variant="outline" size="sm" disabled={!unread || markAll.isPending} onClick={() => markAll.mutate()}>
-            <CheckCheck /> Mark all as read
+            <CheckCheck /> {t("notifications.markAll")}
           </Button>
         }
       />
       <Tabs value={filter} onValueChange={(v) => setFilter(v as "all" | "unread")} className="mb-5">
         <TabsList>
-          <TabsTrigger value="all">All</TabsTrigger>
-          <TabsTrigger value="unread">Unread {unread > 0 && <span className="rounded-full bg-orange-500 px-1.5 text-[11px] text-white">{unread}</span>}</TabsTrigger>
+          <TabsTrigger value="all">{t("notifications.all")}</TabsTrigger>
+          <TabsTrigger value="unread">
+            {t("notifications.unread")}{" "}
+            {unread > 0 && <span className="rounded-full bg-orange-500 px-1.5 text-[11px] text-white">{formatNumber(unread)}</span>}
+          </TabsTrigger>
         </TabsList>
       </Tabs>
 
@@ -76,38 +88,54 @@ export function NotificationsPage() {
         </div>
       ) : list.length ? (
         <div className="space-y-6">
-          {group(list).map((g) => (
-            <section key={g.label}>
-              <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{g.label}</h2>
+          {groupByDay(list).map((g) => (
+            <section key={g.group}>
+              <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t(GROUP_LABEL[g.group])}</h2>
               <Card className="divide-y overflow-hidden">
                 {g.items.map((n) => {
                   const { icon: Icon, cls } = ICONS[n.type];
                   const actor = n.actor_id ? people.get(n.actor_id) : undefined;
+                  const { title, body } = renderNotification(n, t);
                   return (
                     <button
                       key={n.id}
+                      data-testid="notification-item"
+                      data-type={n.type}
                       onClick={() => {
                         if (!n.read) markRead.mutate(n.id);
                         if (n.request_id) navigate(`/requests/${n.request_id}`);
                       }}
-                      className={cn("flex w-full cursor-pointer gap-3.5 px-4 py-4 text-left transition hover:bg-muted/60", !n.read && "bg-primary/[0.04]")}
+                      className={cn(
+                        "flex w-full cursor-pointer gap-3.5 px-4 py-4 text-start transition hover:bg-muted/60",
+                        !n.read && "bg-primary/[0.04]",
+                      )}
                     >
                       <div className="relative shrink-0">
-                        {actor ? <MemberAvatar profile={actor} className="size-10 text-xs" /> : <div className={cn("grid size-10 place-items-center rounded-full", cls)}><Icon className="size-5" /></div>}
+                        {actor ? (
+                          <MemberAvatar profile={actor} className="size-10 text-xs" />
+                        ) : (
+                          <div className={cn("grid size-10 place-items-center rounded-full", cls)}>
+                            <Icon className="size-5" />
+                          </div>
+                        )}
                         {actor && (
-                          <span className={cn("absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full ring-2 ring-card", cls)}>
+                          <span
+                            className={cn("absolute -end-1 -bottom-1 grid size-5 place-items-center rounded-full ring-2 ring-card", cls)}
+                          >
                             <Icon className="size-3" />
                           </span>
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-3">
-                          <span className={cn("text-sm", n.read ? "font-medium" : "font-semibold")}>{n.title}</span>
+                          <span className={cn("text-sm", n.read ? "font-medium" : "font-semibold")}>{title}</span>
                           <span className="shrink-0 text-xs text-muted-foreground">{timeAgo(n.created_at)}</span>
                         </div>
-                        <p className="mt-0.5 text-sm text-muted-foreground">{n.body}</p>
+                        <p className="mt-0.5 text-sm text-muted-foreground">{body}</p>
                       </div>
-                      {!n.read && <span className="mt-1.5 size-2 shrink-0 rounded-full bg-orange-500" aria-label="Unread" />}
+                      {!n.read && (
+                        <span className="mt-1.5 size-2 shrink-0 rounded-full bg-orange-500" aria-label={t("notifications.unreadDot")} />
+                      )}
                     </button>
                   );
                 })}
@@ -116,7 +144,11 @@ export function NotificationsPage() {
           ))}
         </div>
       ) : (
-        <EmptyState icon={<BellOff />} title={filter === "unread" ? "No unread notifications" : "No notifications yet"} description="You'll hear about new requests, people joining yours, purchases and deadlines here." />
+        <EmptyState
+          icon={<BellOff />}
+          title={filter === "unread" ? t("notifications.emptyUnreadTitle") : t("notifications.emptyTitle")}
+          description={t("notifications.emptyBody")}
+        />
       )}
     </div>
   );

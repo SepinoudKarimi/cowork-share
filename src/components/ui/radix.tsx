@@ -8,6 +8,7 @@ import * as SwitchPrimitive from "@radix-ui/react-switch";
 import * as DropdownPrimitive from "@radix-ui/react-dropdown-menu";
 import * as AvatarPrimitive from "@radix-ui/react-avatar";
 import { Check, ChevronDown, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
 /* ─── Dialog ─── */
@@ -16,6 +17,7 @@ export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 
 export function DialogContent({ className, children, ...props }: React.ComponentProps<typeof DialogPrimitive.Content>) {
+  const { t } = useTranslation();
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0" />
@@ -29,16 +31,16 @@ export function DialogContent({ className, children, ...props }: React.Component
         {...props}
       >
         {children}
-        <DialogPrimitive.Close className="absolute top-4 right-4 rounded-full p-1.5 text-muted-foreground transition hover:bg-muted hover:text-foreground">
+        <DialogPrimitive.Close className="absolute top-4 end-4 rounded-full p-1.5 text-muted-foreground transition hover:bg-muted hover:text-foreground">
           <X className="size-4" />
-          <span className="sr-only">Close</span>
+          <span className="sr-only">{t("common.close")}</span>
         </DialogPrimitive.Close>
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
   );
 }
 export function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("flex flex-col gap-1.5 pr-8", className)} {...props} />;
+  return <div className={cn("flex flex-col gap-1.5 pe-8", className)} {...props} />;
 }
 export function DialogTitle({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Title>) {
   return <DialogPrimitive.Title className={cn("text-lg font-semibold tracking-tight", className)} {...props} />;
@@ -91,13 +93,13 @@ export function SelectItem({ className, children, ...props }: React.ComponentPro
   return (
     <SelectPrimitive.Item
       className={cn(
-        "relative flex w-full cursor-pointer items-center gap-2 rounded-lg py-2 pr-8 pl-2.5 text-sm outline-none select-none data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground [&_svg]:size-4",
+        "relative flex w-full cursor-pointer items-center gap-2 rounded-lg py-2 ps-2.5 pe-8 text-sm outline-none select-none data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground [&_svg]:size-4",
         className,
       )}
       {...props}
     >
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
-      <SelectPrimitive.ItemIndicator className="absolute right-2.5">
+      <SelectPrimitive.ItemIndicator className="absolute end-2.5">
         <Check className="size-4" />
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
@@ -107,7 +109,12 @@ export function SelectItem({ className, children, ...props }: React.ComponentPro
 /* ─── Tabs ─── */
 export const Tabs = TabsPrimitive.Root;
 export function TabsList({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.List>) {
-  return <TabsPrimitive.List className={cn("scrollbar-none inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full bg-muted p-1", className)} {...props} />;
+  return (
+    <TabsPrimitive.List
+      className={cn("scrollbar-none inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full bg-muted p-1", className)}
+      {...props}
+    />
+  );
 }
 export function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Trigger>) {
   return (
@@ -121,13 +128,21 @@ export function TabsTrigger({ className, ...props }: React.ComponentProps<typeof
   );
 }
 export function TabsContent({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Content>) {
-  return <TabsPrimitive.Content className={cn("outline-none data-[state=active]:animate-in data-[state=active]:fade-in-0", className)} {...props} />;
+  return (
+    <TabsPrimitive.Content
+      className={cn("outline-none data-[state=active]:animate-in data-[state=active]:fade-in-0", className)}
+      {...props}
+    />
+  );
 }
 
 /* ─── Slider ─── */
 export function Slider({ className, ...props }: React.ComponentProps<typeof SliderPrimitive.Root>) {
   return (
-    <SliderPrimitive.Root className={cn("relative flex w-full touch-none items-center py-2 select-none data-[disabled]:opacity-50", className)} {...props}>
+    <SliderPrimitive.Root
+      className={cn("relative flex w-full touch-none items-center py-2 select-none data-[disabled]:opacity-50", className)}
+      {...props}
+    >
       <SliderPrimitive.Track className="relative h-2.5 w-full grow overflow-hidden rounded-full bg-muted">
         <SliderPrimitive.Range className="absolute h-full bg-primary" />
       </SliderPrimitive.Track>
@@ -146,7 +161,7 @@ export function Switch({ className, ...props }: React.ComponentProps<typeof Swit
       )}
       {...props}
     >
-      <SwitchPrimitive.Thumb className="pointer-events-none block size-5 rounded-full bg-white shadow-sm transition-transform data-[state=checked]:translate-x-5 data-[state=unchecked]:translate-x-0" />
+      <SwitchPrimitive.Thumb className="pointer-events-none block size-5 rounded-full bg-white shadow-sm transition-transform data-[state=checked]:translate-x-5 data-[state=unchecked]:translate-x-0 rtl:data-[state=checked]:-translate-x-5" />
     </SwitchPrimitive.Root>
   );
 }
@@ -191,5 +206,25 @@ export function Avatar({ className, ...props }: React.ComponentProps<typeof Avat
   return <AvatarPrimitive.Root className={cn("relative flex size-9 shrink-0 overflow-hidden rounded-full", className)} {...props} />;
 }
 export function AvatarFallback({ className, ...props }: React.ComponentProps<typeof AvatarPrimitive.Fallback>) {
-  return <AvatarPrimitive.Fallback className={cn("flex size-full items-center justify-center font-semibold text-white", className)} {...props} />;
+  return (
+    <AvatarPrimitive.Fallback className={cn("flex size-full items-center justify-center font-semibold text-white", className)} {...props} />
+  );
+}
+
+export const DropdownMenuRadioGroup = DropdownPrimitive.RadioGroup;
+export function DropdownMenuRadioItem({ className, children, ...props }: React.ComponentProps<typeof DropdownPrimitive.RadioItem>) {
+  return (
+    <DropdownPrimitive.RadioItem
+      className={cn(
+        "relative flex cursor-pointer items-center gap-2.5 rounded-lg py-2 ps-2.5 pe-8 text-sm outline-none select-none data-[highlighted]:bg-accent",
+        className,
+      )}
+      {...props}
+    >
+      {children}
+      <DropdownPrimitive.ItemIndicator className="absolute end-2.5">
+        <Check className="size-4 text-primary" />
+      </DropdownPrimitive.ItemIndicator>
+    </DropdownPrimitive.RadioItem>
+  );
 }

@@ -1,21 +1,8 @@
 export type ID = string;
 
-export type RequestStatus =
-  | "open"
-  | "fully_matched"
-  | "purchasing"
-  | "completed"
-  | "cancelled"
-  | "expired";
+export type RequestStatus = "open" | "fully_matched" | "purchasing" | "completed" | "cancelled" | "expired";
 
-export type Category =
-  | "food"
-  | "beverages"
-  | "groceries"
-  | "office"
-  | "household"
-  | "snacks"
-  | "other";
+export type Category = "food" | "beverages" | "groceries" | "office" | "household" | "snacks" | "other";
 
 /** "percent": the item is split in % (total_units = 100). "quantity": split in discrete units (e.g. 12 eggs). */
 export type ShareMode = "percent" | "quantity";
@@ -26,6 +13,8 @@ export interface Profile {
   avatar_color: string;
   title: string;
   bio: string;
+  /** Preferred UI language (en | fa | de); null = follow the device. */
+  locale?: string | null;
   created_at: string;
 }
 
@@ -104,14 +93,19 @@ export type NotificationType =
   | "deadline_soon"
   | "message";
 
+export type NotificationParams = Record<string, string | number | boolean | null>;
+
 export interface AppNotification {
   id: ID;
   user_id: ID;
   request_id: ID | null;
   actor_id: ID | null;
   type: NotificationType;
+  /** English fallback text (always present). */
   title: string;
   body: string;
+  /** Structured values so each client renders the notification in its own language. */
+  params?: NotificationParams | null;
   read: boolean;
   created_at: string;
 }
