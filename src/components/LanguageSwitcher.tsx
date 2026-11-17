@@ -1,4 +1,4 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Languages } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { api, type Session } from "@/api";
@@ -11,13 +11,13 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/radix";
-import { useOptionalSession } from "@/context/session";
+import { sessionQuery } from "@/hooks/queries";
 import { currentLanguage, isSupportedLanguage, LANGUAGES, type Language, SUPPORTED_LANGUAGES, setLanguage } from "@/i18n";
 import { cn } from "@/lib/utils";
 
 /** Switch language instantly, remember it on this device and — when signed in — on the profile. */
 export function useChangeLanguage() {
-  const session = useOptionalSession();
+  const { data: session } = useQuery(sessionQuery);
   const qc = useQueryClient();
   return async (lng: Language) => {
     await setLanguage(lng);
