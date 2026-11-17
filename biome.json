@@ -10,7 +10,8 @@
       "!**/playwright-report",
       "!**/test-results",
       "!**/graphify-out",
-      "!**/dev-dist"
+      "!**/dev-dist",
+      "!**/*.md"
     ]
   },
   "formatter": {
