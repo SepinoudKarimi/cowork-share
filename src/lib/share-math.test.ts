@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { makeRequest } from "@/test/factories";
 import {
   claimedUnits,
   defaultClaim,
@@ -12,7 +13,6 @@ import {
   splitCosts,
   validateJoin,
 } from "./share-math";
-import { makeRequest } from "@/test/factories";
 
 describe("shareCost", () => {
   it("splits the bread example: $6, 50% → $3", () => {

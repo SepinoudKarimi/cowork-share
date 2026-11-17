@@ -1,13 +1,13 @@
-import { useMemo, useRef, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { Bell, Hash, ImagePlus, Loader2, Percent, Sparkles, Trash2 } from "lucide-react";
-import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
+import { Bell, Hash, ImagePlus, Loader2, Percent, Sparkles, Trash2 } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
+import { CategoryBadge, CategoryTile, MemberAvatar, PageHeader } from "@/components/requests/bits";
 import { Button } from "@/components/ui/button";
 import { Card, Input, Label, Textarea } from "@/components/ui/primitives";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Slider } from "@/components/ui/radix";
-import { CategoryBadge, CategoryTile, MemberAvatar, PageHeader } from "@/components/requests/bits";
 import { useSession } from "@/context/session";
 import { useCreateRequest, useMembers } from "@/hooks/queries";
 import { formatUnits, parseAmountToCents } from "@/i18n/format";
@@ -15,13 +15,13 @@ import { CATEGORIES, CATEGORY_KEYS } from "@/lib/categories";
 import { pct, shareCost } from "@/lib/share-math";
 import { cn, firstName, formatDeadline, formatMoney, toLocalInput } from "@/lib/utils";
 import {
+  type CreateField,
+  type CreateFormValues,
   effectiveTotalUnits,
   MAX_NAME_LENGTH,
   MAX_UNITS,
   toCreateInput,
   validateCreateForm,
-  type CreateField,
-  type CreateFormValues,
 } from "@/lib/validation";
 import type { Category, ShareMode } from "@/types";
 
@@ -301,24 +301,29 @@ export function CreateRequestPage() {
           <Card className="space-y-5 p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="font-semibold">{t("create.split")}</h2>
-              <div className="inline-flex rounded-full bg-muted p-1" role="radiogroup" aria-label={t("create.split")}>
+              <fieldset className="inline-flex rounded-full bg-muted p-1">
+                <legend className="sr-only">{t("create.split")}</legend>
                 {(["percent", "quantity"] as const).map((m) => (
-                  <button
+                  <label
                     key={m}
-                    type="button"
-                    role="radio"
-                    aria-checked={f.share_mode === m}
-                    onClick={() => setMode(m)}
                     className={cn(
-                      "flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition",
+                      "flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50",
                       f.share_mode === m ? "bg-card shadow-sm" : "text-muted-foreground",
                     )}
                   >
+                    <input
+                      type="radio"
+                      name="share-mode"
+                      value={m}
+                      checked={f.share_mode === m}
+                      onChange={() => setMode(m)}
+                      className="sr-only"
+                    />
                     {m === "percent" ? <Percent className="size-3.5" /> : <Hash className="size-3.5" />}
                     {m === "percent" ? t("create.byPercent") : t("create.byQuantity")}
-                  </button>
+                  </label>
                 ))}
-              </div>
+              </fieldset>
             </div>
 
             {f.share_mode === "quantity" && (

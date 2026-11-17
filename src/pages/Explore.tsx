@@ -1,18 +1,19 @@
-import { useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
 import { Plus, Search, SearchX, SlidersHorizontal, X } from "lucide-react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link, useSearchParams } from "react-router-dom";
+import { EmptyState, PageHeader } from "@/components/requests/bits";
+import { JoinDialog } from "@/components/requests/JoinDialog";
+import { RequestCard, RequestCardSkeleton } from "@/components/requests/RequestCard";
 import { Button } from "@/components/ui/button";
 import { Card, Input, Label } from "@/components/ui/primitives";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Slider } from "@/components/ui/radix";
-import { EmptyState, PageHeader } from "@/components/requests/bits";
-import { useNow } from "@/hooks/useNow";
-import { RequestCard, RequestCardSkeleton } from "@/components/requests/RequestCard";
-import { JoinDialog } from "@/components/requests/JoinDialog";
 import { useRequests } from "@/hooks/queries";
+import { useNow } from "@/hooks/useNow";
 import { formatNumber, formatPercent } from "@/i18n/format";
 import { CATEGORIES, CATEGORY_KEYS, STATUSES } from "@/lib/categories";
 import { applyFilters } from "@/lib/filters";
+import { PLACEHOLDER_KEYS } from "@/lib/placeholders";
 import { cn } from "@/lib/utils";
 import type { Category, RequestFilters, RequestStatus, RequestView } from "@/types";
 
@@ -79,6 +80,7 @@ export function ExplorePage() {
             />
             {filters.search && (
               <button
+                type="button"
                 className="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer rounded-full p-1 text-muted-foreground hover:bg-muted"
                 onClick={() => set("q", null)}
                 aria-label={t("explore.clearSearch")}
@@ -102,11 +104,8 @@ export function ExplorePage() {
           </Button>
         </div>
 
-        <div
-          className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0"
-          role="group"
-          aria-label={t("create.category")}
-        >
+        <fieldset className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+          <legend className="sr-only">{t("create.category")}</legend>
           <Chip active={filters.category === "all"} onClick={() => set("category", null)}>
             {t("explore.all")}
           </Chip>
@@ -118,7 +117,7 @@ export function ExplorePage() {
               </Chip>
             );
           })}
-        </div>
+        </fieldset>
 
         {showFilters && (
           <Card className="grid gap-4 p-4 animate-in fade-in-0 slide-in-from-top-2 sm:grid-cols-2 lg:grid-cols-5">
@@ -210,8 +209,8 @@ export function ExplorePage() {
 
       {isPending ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 6 }, (_, i) => (
-            <RequestCardSkeleton key={i} />
+          {PLACEHOLDER_KEYS.slice(0, 6).map((key) => (
+            <RequestCardSkeleton key={key} />
           ))}
         </div>
       ) : results.length ? (

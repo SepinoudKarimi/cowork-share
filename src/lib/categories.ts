@@ -1,4 +1,4 @@
-import { Apple, Coffee, Cookie, Croissant, Package, Paperclip, SprayCan, type LucideIcon } from "lucide-react";
+import { Apple, Coffee, Cookie, Croissant, type LucideIcon, Package, Paperclip, SprayCan } from "lucide-react";
 import type { Category, RequestStatus } from "@/types";
 
 export const CATEGORIES: Record<Category, { label: string; icon: LucideIcon; tile: string; text: string }> = {

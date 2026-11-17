@@ -1,7 +1,7 @@
-import { Link, Route, Routes } from "react-router-dom";
-import { Direction } from "radix-ui";
 import { Compass } from "lucide-react";
+import { Direction } from "radix-ui";
 import { useTranslation } from "react-i18next";
+import { Link, Route, Routes } from "react-router-dom";
 import { Toaster } from "sonner";
 import { AppShell } from "@/components/layout/AppShell";
 import { EmptyState } from "@/components/requests/bits";

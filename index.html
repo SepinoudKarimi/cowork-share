@@ -7,9 +7,11 @@
     <meta name="theme-color" content="#10b981" />
     <script>
       try {
-        var t = localStorage.getItem("sharebite:theme");
-        if (t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.classList.add("dark");
-      } catch (e) {}
+        const theme = localStorage.getItem("sharebite:theme");
+        if (theme ? theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.classList.add("dark");
+      } catch {
+        /* storage unavailable: keep the light theme */
+      }
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

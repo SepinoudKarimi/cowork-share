@@ -2,8 +2,8 @@ import "fake-indexeddb/auto";
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach } from "vitest";
-import i18n from "@/i18n";
 import { clearStore } from "@/api/mock/store";
+import i18n from "@/i18n";
 
 // jsdom gaps that Radix UI relies on.
 if (typeof window !== "undefined") {
@@ -14,8 +14,8 @@ if (typeof window !== "undefined") {
   }
   window.ResizeObserver ??= ResizeObserverStub as unknown as typeof ResizeObserver;
   globalThis.ResizeObserver ??= window.ResizeObserver;
-  Element.prototype.scrollIntoView ??= function () {};
-  Element.prototype.scrollTo ??= function () {};
+  Element.prototype.scrollIntoView ??= () => {};
+  Element.prototype.scrollTo ??= () => {};
   Element.prototype.hasPointerCapture ??= () => false;
   Element.prototype.releasePointerCapture ??= () => {};
   window.scrollTo = () => {};

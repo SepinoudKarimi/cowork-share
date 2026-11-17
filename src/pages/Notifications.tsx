@@ -1,5 +1,3 @@
-import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import {
   AlarmClock,
   Ban,
@@ -7,23 +5,26 @@ import {
   CheckCheck,
   CircleCheck,
   Hourglass,
+  type LucideIcon,
   MessageCircle,
   PartyPopper,
   ShoppingBag,
   Sparkles,
   UserMinus,
   UserPlus,
-  type LucideIcon,
 } from "lucide-react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
+import { EmptyState, MemberAvatar, PageHeader } from "@/components/requests/bits";
 import { Button } from "@/components/ui/button";
 import { Card, Skeleton } from "@/components/ui/primitives";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/radix";
-import { EmptyState, MemberAvatar, PageHeader } from "@/components/requests/bits";
 import { useMarkAllRead, useMarkRead, useMembers, useNotifications } from "@/hooks/queries";
 import { formatNumber } from "@/i18n/format";
-import { groupByDay, type DayGroup } from "@/lib/notification-groups";
+import { type DayGroup, groupByDay } from "@/lib/notification-groups";
 import { renderNotification } from "@/lib/notifications";
+import { PLACEHOLDER_KEYS } from "@/lib/placeholders";
 import { cn, timeAgo } from "@/lib/utils";
 import type { NotificationType } from "@/types";
 
@@ -82,8 +83,8 @@ export function NotificationsPage() {
 
       {isPending ? (
         <div className="space-y-2">
-          {Array.from({ length: 5 }, (_, i) => (
-            <Skeleton key={i} className="h-20 rounded-2xl" />
+          {PLACEHOLDER_KEYS.slice(0, 5).map((key) => (
+            <Skeleton key={key} className="h-20 rounded-2xl" />
           ))}
         </div>
       ) : list.length ? (
@@ -98,6 +99,7 @@ export function NotificationsPage() {
                   const { title, body } = renderNotification(n, t);
                   return (
                     <button
+                      type="button"
                       key={n.id}
                       data-testid="notification-item"
                       data-type={n.type}
@@ -134,7 +136,9 @@ export function NotificationsPage() {
                         <p className="mt-0.5 text-sm text-muted-foreground">{body}</p>
                       </div>
                       {!n.read && (
-                        <span className="mt-1.5 size-2 shrink-0 rounded-full bg-orange-500" aria-label={t("notifications.unreadDot")} />
+                        <span className="mt-1.5 size-2 shrink-0 rounded-full bg-orange-500">
+                          <span className="sr-only">{t("notifications.unreadDot")}</span>
+                        </span>
                       )}
                     </button>
                   );

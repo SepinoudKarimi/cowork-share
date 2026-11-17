@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
-import de from "./locales/de.json";
-import en from "./locales/en.json";
-import fa from "./locales/fa.json";
+import { formatDeadline, formatMoney, formatNumber, formatPercent, formatUnits, parseAmountToCents, timeAgo, timeLeft } from "./format";
 import i18n, {
   applyDocumentLanguage,
   currentLanguage,
@@ -14,7 +12,9 @@ import i18n, {
   setLanguage,
   storeLanguage,
 } from "./index";
-import { formatDeadline, formatMoney, formatNumber, formatPercent, formatUnits, parseAmountToCents, timeAgo, timeLeft } from "./format";
+import de from "./locales/de.json";
+import en from "./locales/en.json";
+import fa from "./locales/fa.json";
 
 function keys(obj: object, prefix = ""): string[] {
   return Object.entries(obj).flatMap(([k, v]) => (v && typeof v === "object" ? keys(v, `${prefix}${k}.`) : [`${prefix}${k}`]));

@@ -1,14 +1,15 @@
-import { useMemo } from "react";
-import { Link, useSearchParams } from "react-router-dom";
 import { ChevronRight, History, Leaf, PiggyBank, Plus, ShoppingBag, Users, Wallet } from "lucide-react";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { Link, useSearchParams } from "react-router-dom";
+import { AvatarStack, CategoryTile, EmptyState, PageHeader, ShareBar, StatusBadge } from "@/components/requests/bits";
 import { Button } from "@/components/ui/button";
 import { Card, Skeleton } from "@/components/ui/primitives";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/radix";
-import { AvatarStack, CategoryTile, EmptyState, PageHeader, ShareBar, StatusBadge } from "@/components/requests/bits";
 import { useSession } from "@/context/session";
 import { useRequests } from "@/hooks/queries";
 import { formatNumber, formatUnits } from "@/i18n/format";
+import { PLACEHOLDER_KEYS } from "@/lib/placeholders";
 import { isActive, myParticipation } from "@/lib/share-math";
 import { activityStats, myCost } from "@/lib/stats";
 import { formatDeadline, formatMoney, timeAgo } from "@/lib/utils";
@@ -45,7 +46,7 @@ export function MyActivityPage() {
 
       <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {isPending ? (
-          Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-24 rounded-2xl" />)
+          PLACEHOLDER_KEYS.slice(0, 4).map((key) => <Skeleton key={key} className="h-24 rounded-2xl" />)
         ) : (
           <>
             <StatCard
@@ -97,8 +98,8 @@ export function MyActivityPage() {
           <TabsContent key={k} value={k}>
             {isPending ? (
               <div className="space-y-3">
-                {Array.from({ length: 3 }, (_, i) => (
-                  <Skeleton key={i} className="h-20 rounded-2xl" />
+                {PLACEHOLDER_KEYS.slice(0, 3).map((key) => (
+                  <Skeleton key={key} className="h-20 rounded-2xl" />
                 ))}
               </div>
             ) : lists[k].length ? (

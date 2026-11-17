@@ -112,7 +112,7 @@ export function buildSeed(nowMs = Date.now()): DemoDb {
       updated_at: created,
       ...r,
     });
-    shares.forEach(([user_id, units, paid], i) =>
+    for (const [i, [user_id, units, paid]] of shares.entries()) {
       participants.push({
         request_id: r.id,
         user_id,
@@ -120,8 +120,8 @@ export function buildSeed(nowMs = Date.now()): DemoDb {
         is_creator: user_id === r.creator_id,
         has_paid: paid ?? false,
         joined_at: at(-createdMinsAgo + i * 7),
-      }),
-    );
+      });
+    }
   };
 
   req(

@@ -1,6 +1,6 @@
-import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
+import { createContext, type ReactNode, useContext, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { api, type Session } from "@/api";
 import { currentLanguage, isSupportedLanguage, setLanguage } from "@/i18n";
@@ -21,7 +21,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const profileLocale = data?.user.locale;
   useEffect(() => {
     if (isSupportedLanguage(profileLocale) && profileLocale !== currentLanguage()) void setLanguage(profileLocale);
-  }, [data?.user.id, profileLocale]);
+  }, [profileLocale]);
 
   if (isPending) {
     return (

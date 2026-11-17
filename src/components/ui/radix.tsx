@@ -1,7 +1,16 @@
 /** shadcn/ui-style wrappers around Radix: Dialog, Select, Tabs, Slider, Switch, DropdownMenu, Avatar. */
-import type * as React from "react";
-import { Dialog as DialogPrimitive, Select as SelectPrimitive, Tabs as TabsPrimitive, Slider as SliderPrimitive, Switch as SwitchPrimitive, DropdownMenu as DropdownPrimitive, Avatar as AvatarPrimitive } from "radix-ui";
+
 import { Check, ChevronDown, X } from "lucide-react";
+import {
+  Avatar as AvatarPrimitive,
+  Dialog as DialogPrimitive,
+  DropdownMenu as DropdownPrimitive,
+  Select as SelectPrimitive,
+  Slider as SliderPrimitive,
+  Switch as SwitchPrimitive,
+  Tabs as TabsPrimitive,
+} from "radix-ui";
+import type * as React from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 

@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError, type RealtimeEvent } from "@/api/types";
-import { SESSION_KEY, createDemoApi } from "./demoApi";
-import { readDb, writeDb } from "./store";
 import type { CreateRequestInput } from "@/types";
+import { createDemoApi, SESSION_KEY } from "./demoApi";
+import { readDb, writeDb } from "./store";
 
 const as = (id: string | null) => (id ? sessionStorage.setItem(SESSION_KEY, id) : sessionStorage.removeItem(SESSION_KEY));
 

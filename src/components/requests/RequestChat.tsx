@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
 import { Loader2, Lock, MessageCircle, Send } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { MemberAvatar } from "@/components/requests/bits";
 import { Button } from "@/components/ui/button";
 import { Card, Input, Skeleton } from "@/components/ui/primitives";
-import { MemberAvatar } from "@/components/requests/bits";
 import { useSession } from "@/context/session";
 import { useMessages, useSendMessage } from "@/hooks/queries";
 import { cn, firstName, timeAgo } from "@/lib/utils";
@@ -20,6 +20,7 @@ export function RequestChat({ request: r, isMember }: { request: RequestView; is
   const listRef = useRef<HTMLDivElement>(null);
   const people = new Map(r.participants.map((p) => [p.user_id, p.profile]));
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: scroll to the newest message whenever one arrives
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
   }, [messages?.length]);

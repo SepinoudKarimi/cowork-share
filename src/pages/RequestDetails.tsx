@@ -1,16 +1,16 @@
-import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, CalendarClock, Check, CircleDollarSign, Crown, MapPin, SearchX, StickyNote } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { CategoryBadge, CategoryTile, EmptyState, MemberAvatar, ShareBar, StatusBadge } from "@/components/requests/bits";
+import { JoinDialog } from "@/components/requests/JoinDialog";
+import { ActionButtons, CompleteDialog, ConfirmDialog, DetailsSkeleton, Fact, Lifecycle } from "@/components/requests/RequestActions";
+import { RequestChat } from "@/components/requests/RequestChat";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/primitives";
-import { CategoryBadge, CategoryTile, EmptyState, MemberAvatar, ShareBar, StatusBadge } from "@/components/requests/bits";
-import { useNow } from "@/hooks/useNow";
-import { JoinDialog } from "@/components/requests/JoinDialog";
-import { RequestChat } from "@/components/requests/RequestChat";
-import { ActionButtons, CompleteDialog, ConfirmDialog, DetailsSkeleton, Fact, Lifecycle } from "@/components/requests/RequestActions";
 import { useSession } from "@/context/session";
 import { useRequest, useSetPaid } from "@/hooks/queries";
+import { useNow } from "@/hooks/useNow";
 import { currentLanguage } from "@/i18n";
 import { formatPercent, formatUnits } from "@/i18n/format";
 import { effectivePrice, myParticipation, pct, shareCost } from "@/lib/share-math";
@@ -66,6 +66,7 @@ function Details({ r }: { r: RequestView }) {
   return (
     <div className="space-y-6">
       <button
+        type="button"
         onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/explore"))}
         className="flex cursor-pointer items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
       >
@@ -178,6 +179,7 @@ function Details({ r }: { r: RequestView }) {
                     </div>
                     {(r.status === "purchasing" || r.status === "completed") && p.user_id !== r.purchaser_id && (
                       <button
+                        type="button"
                         disabled={!canTogglePaid}
                         onClick={() => setPaidMut.mutate({ id: r.id, userId: p.user_id, paid: !p.has_paid })}
                         className={cn(

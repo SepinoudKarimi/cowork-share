@@ -13,10 +13,10 @@
  */
 import { ApiError, type ApiErrorCode, type DataApi, type RealtimeEvent, type Session, type Table } from "@/api/types";
 import { DEFAULT_PREFS, type DemoDb } from "@/data/seed";
-import { clearStore, transact } from "./store";
 import { claimedUnits, shareCost, splitCosts } from "@/lib/share-math";
 import { firstName, uid } from "@/lib/utils";
 import type { AppNotification, NotificationParams, NotificationPrefs, NotificationType, RequestView, SharingRequest } from "@/types";
+import { clearStore, transact } from "./store";
 
 export const SESSION_KEY = "sharebite:session-user";
 const CHANNEL = "sharebite:realtime";
@@ -83,10 +83,12 @@ export function createDemoApi(): DataApi {
   const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(CHANNEL) : null;
   const listeners = new Set<(e: RealtimeEvent) => void>();
   const emit = (e: RealtimeEvent) => {
-    listeners.forEach((l) => l(e));
+    for (const l of listeners) l(e);
     channel?.postMessage(e);
   };
-  channel?.addEventListener("message", (msg) => listeners.forEach((l) => l(msg.data as RealtimeEvent)));
+  channel?.addEventListener("message", (msg) => {
+    for (const l of listeners) l(msg.data as RealtimeEvent);
+  });
 
   const currentUserId = () => sessionStorage.getItem(SESSION_KEY);
   /** The caller is captured when the call is made (like a JWT on the request), not when it is processed. */
@@ -575,7 +577,7 @@ export function createDemoApi(): DataApi {
     async markAllNotificationsRead() {
       await tx(["notifications"], (db) => {
         const { user } = auth(db);
-        db.notifications.forEach((n) => n.user_id === user.id && (n.read = true));
+        for (const n of db.notifications) if (n.user_id === user.id) n.read = true;
       });
     },
 

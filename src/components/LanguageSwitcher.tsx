@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/radix";
 import { useOptionalSession } from "@/context/session";
-import { currentLanguage, isSupportedLanguage, LANGUAGES, setLanguage, SUPPORTED_LANGUAGES, type Language } from "@/i18n";
+import { currentLanguage, isSupportedLanguage, LANGUAGES, type Language, SUPPORTED_LANGUAGES, setLanguage } from "@/i18n";
 import { cn } from "@/lib/utils";
 
 /** Switch language instantly, remember it on this device and — when signed in — on the profile. */
@@ -69,22 +69,20 @@ export function LanguageOptions() {
   const change = useChangeLanguage();
   const lng = currentLanguage();
   return (
-    <div role="radiogroup" aria-label={t("lang.label")} className="grid gap-2 sm:grid-cols-3">
+    <fieldset className="grid gap-2 sm:grid-cols-3">
+      <legend className="sr-only">{t("lang.label")}</legend>
       {SUPPORTED_LANGUAGES.map((code) => {
         const active = code === lng;
         return (
-          <button
+          <label
             key={code}
-            type="button"
-            role="radio"
-            aria-checked={active}
             lang={code}
-            onClick={() => void change(code)}
             className={cn(
-              "flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-start transition",
+              "flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-start transition has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50",
               active ? "border-primary bg-primary/5 ring-2 ring-primary/20" : "hover:border-primary/40 hover:bg-muted/50",
             )}
           >
+            <input type="radio" name="app-language" value={code} checked={active} onChange={() => void change(code)} className="sr-only" />
             <span className="text-xl" aria-hidden>
               {LANGUAGES[code].flag}
             </span>
@@ -95,9 +93,9 @@ export function LanguageOptions() {
               <span className="block text-xs text-muted-foreground">{t(`lang.${code}`)}</span>
             </span>
             {active && <Check className="size-4 text-primary" />}
-          </button>
+          </label>
         );
       })}
-    </div>
+    </fieldset>
   );
 }

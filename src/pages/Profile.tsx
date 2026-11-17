@@ -1,13 +1,13 @@
-import { useState } from "react";
 import { BellRing, Building2, Check, Languages, Loader2, RefreshCw } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { api } from "@/api";
 import { LanguageOptions } from "@/components/LanguageSwitcher";
+import { MemberAvatar, PageHeader } from "@/components/requests/bits";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, Input, Label, Skeleton, Textarea } from "@/components/ui/primitives";
 import { Switch } from "@/components/ui/radix";
-import { MemberAvatar, PageHeader } from "@/components/requests/bits";
 import { useSession } from "@/context/session";
 import { useMembers, usePrefs, useUpdatePrefs, useUpdateProfile } from "@/hooks/queries";
 import { browserChannel } from "@/lib/push";
@@ -227,13 +227,20 @@ function NotificationPrefsCard() {
               />
             </div>
             {PREF_KEYS.map((key) => (
-              <label key={key} className="flex cursor-pointer items-center justify-between gap-4 rounded-xl px-1 py-3 hover:bg-muted/40">
+              <div key={key} className="flex items-center justify-between gap-4 rounded-xl px-1 py-3 hover:bg-muted/40">
                 <div>
-                  <div className="text-sm font-medium">{t(`profile.prefs.${key}`)}</div>
+                  <label htmlFor={`pref-${key}`} className="cursor-pointer text-sm font-medium">
+                    {t(`profile.prefs.${key}`)}
+                  </label>
                   <div className="text-xs text-muted-foreground">{t(`profile.prefs.${key}Hint`)}</div>
                 </div>
-                <Switch checked={prefs[key]} onCheckedChange={(v) => update.mutate({ [key]: v })} aria-label={t(`profile.prefs.${key}`)} />
-              </label>
+                <Switch
+                  id={`pref-${key}`}
+                  checked={prefs[key]}
+                  onCheckedChange={(v) => update.mutate({ [key]: v })}
+                  aria-label={t(`profile.prefs.${key}`)}
+                />
+              </div>
             ))}
           </>
         )}

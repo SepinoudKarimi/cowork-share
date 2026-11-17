@@ -8,5 +8,5 @@ const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 /** Supabase when configured, otherwise the in-browser demo backend. */
 export const api: DataApi = url && key ? createSupabaseApi(url, key) : createDemoApi();
 
-export { ApiError } from "@/api/types";
 export type { DataApi, RealtimeEvent, Session } from "@/api/types";
+export { ApiError } from "@/api/types";

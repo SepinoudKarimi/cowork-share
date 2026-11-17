@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { CheckCircle2, Loader2, Minus, PiggyBank, Plus, Users } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
+import { CategoryTile } from "@/components/requests/bits";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Slider } from "@/components/ui/radix";
-import { CategoryTile } from "@/components/requests/bits";
 import { useSession } from "@/context/session";
 import { useJoinRequest } from "@/hooks/queries";
 import { formatUnits } from "@/i18n/format";
@@ -47,8 +47,8 @@ function JoinForm({ request: r, onDone }: { request: RequestView; onDone: () => 
 
   const presets = useMemo(() => {
     const set = new Set<number>();
-    if (r.share_mode === "percent") [10, 25, 33, 50].forEach((v) => v <= max && set.add(v));
-    else [1, 2, Math.ceil(max / 2)].forEach((v) => v <= max && v > 0 && set.add(v));
+    const candidates = r.share_mode === "percent" ? [10, 25, 33, 50] : [1, 2, Math.ceil(max / 2)];
+    for (const v of candidates) if (v > 0 && v <= max) set.add(v);
     set.add(max);
     return [...set].sort((a, b) => a - b);
   }, [max, r.share_mode]);

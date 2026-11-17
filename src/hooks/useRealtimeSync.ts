@@ -1,14 +1,14 @@
-import { useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { api } from "@/api";
 import type { Table } from "@/api/types";
 import { useSession } from "@/context/session";
 import { qk, usePrefs } from "@/hooks/queries";
-import { browserChannel } from "@/lib/push";
 import i18n from "@/i18n";
 import { renderNotification } from "@/lib/notifications";
+import { browserChannel } from "@/lib/push";
 
 const TABLE_KEYS: Record<Table, readonly (readonly string[])[]> = {
   requests: [["requests"], ["request"]],

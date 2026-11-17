@@ -1,16 +1,17 @@
-import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 import { ArrowRight, Flame, Leaf, PiggyBank, Plus, ShoppingBasket, Sparkles } from "lucide-react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
+import { CategoryTile, EmptyState, ShareBar, StatusBadge } from "@/components/requests/bits";
+import { JoinDialog } from "@/components/requests/JoinDialog";
+import { RequestCard, RequestCardSkeleton } from "@/components/requests/RequestCard";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/primitives";
-import { CategoryTile, EmptyState, ShareBar, StatusBadge } from "@/components/requests/bits";
-import { useNow } from "@/hooks/useNow";
-import { RequestCard, RequestCardSkeleton } from "@/components/requests/RequestCard";
-import { JoinDialog } from "@/components/requests/JoinDialog";
 import { useSession } from "@/context/session";
 import { useRequests } from "@/hooks/queries";
+import { useNow } from "@/hooks/useNow";
 import { formatNumber, formatUnits } from "@/i18n/format";
+import { PLACEHOLDER_KEYS } from "@/lib/placeholders";
 import { isActive, myParticipation } from "@/lib/share-math";
 import { activityStats, myCost } from "@/lib/stats";
 import { firstName, formatMoney, isUrgent, timeLeft } from "@/lib/utils";
@@ -167,8 +168,8 @@ export function DashboardPage() {
         />
         {isPending ? (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {Array.from({ length: 6 }, (_, i) => (
-              <RequestCardSkeleton key={i} />
+            {PLACEHOLDER_KEYS.slice(0, 6).map((key) => (
+              <RequestCardSkeleton key={key} />
             ))}
           </div>
         ) : joinable.length ? (

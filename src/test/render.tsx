@@ -2,8 +2,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { SESSION_KEY } from "@/api/mock/demoApi";
 import { App } from "@/App";
+import { SESSION_KEY } from "@/api/mock/demoApi";
 
 /** Render the whole app (router + query client + demo backend) at `route`, signed in as `user` (or signed out with null). */
 export function renderApp(route = "/", { user = "u-jordan" }: { user?: string | null } = {}) {

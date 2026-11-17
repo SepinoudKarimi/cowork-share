@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react";
-import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { Activity, Bell, Compass, Home, LogOut, Moon, Plus, RefreshCw, Sun, User, UserRoundCog } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { api } from "@/api";
 import { LanguageMenu } from "@/components/LanguageSwitcher";
+import { MemberAvatar } from "@/components/requests/bits";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -15,7 +16,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/radix";
-import { MemberAvatar } from "@/components/requests/bits";
 import { useSession } from "@/context/session";
 import { useMembers, useUnreadCount } from "@/hooks/queries";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
@@ -168,6 +168,7 @@ export function AppShell() {
   const [dark, setDark] = useTheme();
   const { pathname } = useLocation();
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: scroll to the top whenever the route changes
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [pathname]);
