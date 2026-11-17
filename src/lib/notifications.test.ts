@@ -11,20 +11,21 @@ const strip = (s: string) => s.replace(/[⁨⁩]/g, "");
 describe("renderNotification", () => {
   const newRequest = makeNotification({
     type: "new_request",
-    params: { actor: "Alex", item: "Bread", units: 50, mode: "percent", unit: "%", cost: 300 },
+    params: { actor: "Alex", item: "Bread", units: 50, mode: "percent", unit: "%", cost: 300, space: "Juniper" },
   });
 
   it("renders the bread example in English", () => {
     expect(renderNotification(newRequest, t, "en")).toEqual({
-      title: "New sharing request",
+      title: "New request: Bread",
       body: "Alex wants to buy Bread and is looking for someone to share the remaining 50%. Join and pay only $3.00!",
+      space: "Juniper",
     });
   });
 
   it("renders the same notification in German and Persian", () => {
     expect(renderNotification(newRequest, t, "de").body).toMatch(/restlichen 50\s%/);
     const fa = renderNotification(newRequest, t, "fa");
-    expect(fa.title).toBe("درخواست اشتراک جدید");
+    expect(strip(fa.title)).toBe("درخواست تازه: Bread");
     expect(strip(fa.body)).toContain("Alex می‌خواهد Bread بخرد");
     expect(fa.body).toMatch(/۵۰/);
   });
@@ -34,11 +35,16 @@ describe("renderNotification", () => {
       type: "joined",
       params: { actor: "Mia", item: "Eggs", units: 3, mode: "quantity", unit: "eggs", cost: 180, remaining: 3, changed: false },
     });
-    expect(renderNotification(joined, t, "en")).toEqual({ title: "Mia joined Eggs", body: "Mia claimed 3 eggs for $1.80. 3 eggs left." });
+    expect(renderNotification(joined, t, "en")).toEqual({
+      title: "Mia joined Eggs",
+      body: "Mia claimed 3 eggs for $1.80. 3 eggs left.",
+      space: null,
+    });
     const full = makeNotification({ ...joined, params: { ...joined.params, remaining: 0, changed: true } });
     expect(renderNotification(full, t, "en")).toEqual({
       title: "Mia changed their share",
       body: "Mia claimed 3 eggs for $1.80. Nothing left to claim.",
+      space: null,
     });
   });
 
@@ -74,7 +80,11 @@ describe("renderNotification", () => {
   });
 
   it("falls back to the stored English text when params are missing", () => {
-    expect(renderNotification(makeNotification({ params: null }), t, "fa")).toEqual({ title: "Fallback title", body: "Fallback body" });
+    expect(renderNotification(makeNotification({ params: null }), t, "fa")).toEqual({
+      title: "Fallback title",
+      body: "Fallback body",
+      space: null,
+    });
   });
 });
 

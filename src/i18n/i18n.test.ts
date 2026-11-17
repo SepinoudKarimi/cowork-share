@@ -112,9 +112,11 @@ describe("pluralization and interpolation", () => {
 
 describe("locale-aware formatting", () => {
   it("formats money per locale", () => {
-    expect(formatMoney(300, "en")).toBe("$3.00");
-    expect(formatMoney(300, "de")).toMatch(/^3,00\s\$$/);
-    expect(formatMoney(300, "fa")).toMatch(/[۰-۹]/);
+    expect(formatMoney(300, "USD", "en")).toBe("$3.00");
+    expect(formatMoney(1250, "EUR", "en")).toBe("€12.50");
+    expect(formatMoney(1250, "EUR", "de")).toMatch(/^12,50\s€$/);
+    expect(formatMoney(300, "USD", "de")).toMatch(/^3,00\s\$$/);
+    expect(formatMoney(300, "USD", "fa")).toMatch(/[۰-۹]/);
   });
 
   it("formats numbers and percentages with native digits", () => {

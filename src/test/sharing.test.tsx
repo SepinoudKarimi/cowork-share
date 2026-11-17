@@ -4,7 +4,7 @@ import { renderApp } from "./render";
 
 describe("creating a sharing request", () => {
   it("shows validation errors instead of submitting an incomplete form", async () => {
-    const { user } = renderApp("/new");
+    const { user } = renderApp("/spaces/s-juniper/requests/new");
     await user.click(await screen.findByTestId("create-submit"));
     expect(await screen.findByText("What are you buying?")).toBeInTheDocument();
     expect(screen.getByText("Enter the estimated total price.")).toBeInTheDocument();
@@ -16,7 +16,7 @@ describe("creating a sharing request", () => {
   });
 
   it("creates a bread request and opens it with the right split", async () => {
-    const { user } = renderApp("/new");
+    const { user } = renderApp("/spaces/s-juniper/requests/new");
     await user.type(await screen.findByLabelText("Item name"), "Rye bread");
     await user.type(screen.getByLabelText("Total estimated price"), "6");
     // The live preview shows what coworkers will be told.
@@ -29,7 +29,7 @@ describe("creating a sharing request", () => {
   });
 
   it("fills a template from the quick-start chips", async () => {
-    const { user } = renderApp("/new");
+    const { user } = renderApp("/spaces/s-juniper/requests/new");
     await user.click(await screen.findByRole("button", { name: "Oat milk, 6-pack" }));
     expect(screen.getByLabelText("Item name")).toHaveValue("Oat milk, 6-pack");
     expect(screen.getByLabelText("Total quantity")).toHaveValue(6);
@@ -39,7 +39,7 @@ describe("creating a sharing request", () => {
 
 describe("joining a request", () => {
   it("recalculates cost, progress and breakdown, and becomes fully matched", async () => {
-    const { user } = renderApp("/requests/r-bread");
+    const { user } = renderApp("/spaces/s-juniper/requests/r-bread");
     expect(await screen.findByTestId("claimed-summary")).toHaveTextContent("1 member · 50% claimed");
 
     await user.click(screen.getByRole("button", { name: "Join sharing" }));
@@ -64,7 +64,7 @@ describe("joining a request", () => {
   });
 
   it("does not let you pick more than what's available", async () => {
-    const { user } = renderApp("/requests/r-eggs");
+    const { user } = renderApp("/spaces/s-juniper/requests/r-eggs");
     await user.click(await screen.findByRole("button", { name: "Join sharing" }));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByRole("button", { name: "All left (3 eggs)" })).toBeInTheDocument();
@@ -75,7 +75,7 @@ describe("joining a request", () => {
   });
 
   it("shows expired requests as closed", async () => {
-    renderApp("/requests/r-avocado");
+    renderApp("/spaces/s-juniper/requests/r-avocado");
     expect(await screen.findByText("The deadline passed before the item was fully matched.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Join sharing" })).not.toBeInTheDocument();
   });
@@ -83,7 +83,7 @@ describe("joining a request", () => {
 
 describe("explore: search and filters", () => {
   it("filters by search text and category", async () => {
-    const { user } = renderApp("/explore");
+    const { user } = renderApp("/spaces/s-juniper/requests");
     await screen.findByTestId("request-card-r-bread");
     await user.type(screen.getByRole("searchbox", { name: "Search requests" }), "egg");
     await waitFor(() => expect(screen.getByTestId("results-count")).toHaveTextContent("1 request"));
@@ -97,11 +97,11 @@ describe("explore: search and filters", () => {
   });
 
   it("shows an empty state with a shortcut to create the request", async () => {
-    const { user } = renderApp("/explore");
+    const { user } = renderApp("/spaces/s-juniper/requests");
     await user.type(await screen.findByRole("searchbox", { name: "Search requests" }), "unicorn");
     expect(await screen.findByText("No matching requests")).toBeInTheDocument();
     const links = screen.getAllByRole("link", { name: /Create request/ }).map((a) => a.getAttribute("href"));
-    expect(links).toContain("/new?name=unicorn");
+    expect(links).toContain("/spaces/s-juniper/requests/new?name=unicorn");
   });
 });
 
@@ -121,7 +121,7 @@ describe("notifications", () => {
   it("filters to unread only", async () => {
     const { user } = renderApp("/notifications");
     await screen.findByText("You have 3 unread updates.");
-    await user.click(screen.getByRole("tab", { name: /Unread/ }));
+    await user.click(screen.getByRole("button", { name: /^Unread/ }));
     await waitFor(() => expect(screen.getAllByTestId("notification-item")).toHaveLength(3));
   });
 });
