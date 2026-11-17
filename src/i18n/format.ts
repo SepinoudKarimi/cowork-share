@@ -10,6 +10,25 @@ export function formatMoney(cents: number, currency = "USD", lng?: Lng) {
   return new Intl.NumberFormat(loc(lng), { style: "currency", currency }).format(cents / 100);
 }
 
+/** Totals that may span currencies: "€12.40 · $27.40" (never added across currencies). */
+export function formatMoneyByCurrency(amounts: Record<string, number>, fallbackCurrency = "USD", lng?: Lng) {
+  const entries = Object.entries(amounts).filter(([, v]) => v);
+  if (!entries.length) return formatMoney(0, fallbackCurrency, lng);
+  return entries
+    .sort((a, b) => b[1] - a[1])
+    .map(([c, v]) => formatMoney(v, c, lng))
+    .join(" · ");
+}
+
+/** "€", "$", "CHF" … for input adornments. */
+export function currencySymbol(currency: string, lng?: Lng) {
+  return (
+    new Intl.NumberFormat(loc(lng), { style: "currency", currency, currencyDisplay: "narrowSymbol" })
+      .formatToParts(0)
+      .find((p) => p.type === "currency")?.value ?? currency
+  );
+}
+
 export function formatNumber(n: number, lng?: Lng, opts?: Intl.NumberFormatOptions) {
   return new Intl.NumberFormat(loc(lng), opts).format(n);
 }

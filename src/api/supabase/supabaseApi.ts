@@ -187,6 +187,7 @@ export function createSupabaseApi(url: string, anonKey: string): DataApi & { cli
             member_count: members[0]?.count ?? 0,
             open_requests: requests.filter((r) => r.status === "open").length,
             my_active_requests: 0,
+            pending_join_requests: 0,
           }),
         )
         .sort((a, b) => Number(!!a.archived_at) - Number(!!b.archived_at) || a.name.localeCompare(b.name));

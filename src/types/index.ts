@@ -68,6 +68,8 @@ export interface SpaceSummary extends Space {
   member_count: number;
   open_requests: number;
   my_active_requests: number;
+  /** Join requests waiting for approval (only counted for owners/admins). */
+  pending_join_requests: number;
 }
 
 /** Public preview shown before joining (invite or discovery) — never leaks requests or members. */

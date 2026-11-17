@@ -205,6 +205,9 @@ export function createDemoApi(): DataApi {
       open_requests: reqs.filter((r) => r.status === "open").length,
       my_active_requests: reqs.filter((r) => isActive(r) && db.participants.some((p) => p.request_id === r.id && p.user_id === userId))
         .length,
+      pending_join_requests: can(roleIn(db, userId, s.id), "members.approve")
+        ? db.join_requests.filter((j) => j.space_id === s.id && j.status === "pending").length
+        : 0,
     };
   }
 
