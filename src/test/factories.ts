@@ -38,11 +38,14 @@ export function makeRequest(o: RequestOpts = {}): RequestView {
     has_paid: paid ?? false,
     joined_at: new Date(Date.UTC(2026, 0, 1, 0, i)).toISOString(),
     profile: makeProfile(user_id),
+    is_member: true,
   }));
   const claimed = participants.reduce((s, p) => s + p.units, 0);
   return {
     id: o.id ?? "r1",
     space_id: "s1",
+    space: { id: "s1", name: "Test Space", emoji: "🏠", color: "#10b981" },
+    currency: "USD",
     creator_id: creatorId,
     item_name: o.item_name ?? "Bread",
     description: o.description ?? "",
@@ -82,12 +85,15 @@ export function makeNotification(o: Partial<AppNotification> = {}): AppNotificat
   return {
     id: o.id ?? "n1",
     user_id: o.user_id ?? "u-a",
+    space_id: o.space_id ?? "s1",
     request_id: o.request_id ?? "r1",
     actor_id: o.actor_id ?? null,
     type: o.type ?? "new_request",
     title: o.title ?? "Fallback title",
     body: o.body ?? "Fallback body",
+    priority: o.priority ?? "critical",
     params: o.params ?? null,
+    silent: o.silent ?? false,
     read: o.read ?? false,
     created_at: o.created_at ?? new Date().toISOString(),
   };

@@ -1,27 +1,29 @@
 import type { TFunction } from "i18next";
 import { ApiError } from "@/api/types";
-import { formatMoney, formatUnits } from "@/i18n/format";
-import type { AppNotification, NotificationParams, NotificationType, ShareMode } from "@/types";
+import { formatMoney, formatNumber, formatUnits } from "@/i18n/format";
+import type { AppNotification, NotificationParams, ShareMode } from "@/types";
 
 const num = (v: unknown) => (typeof v === "number" ? v : Number(v ?? 0));
 const str = (v: unknown) => (v == null ? "" : String(v));
 
 /**
  * Render a notification in the reader's language from its structured params.
- * Falls back to the stored English title/body when params are missing (e.g. older rows
- * or a backend that only stores text).
+ * Returns the originating Space separately so the UI can label it ("Berlin Apartment").
+ * Falls back to the stored English title/body when params are missing (e.g. a backend that only stores text).
  */
 export function renderNotification(n: Pick<AppNotification, "type" | "title" | "body" | "params">, t: TFunction, lng?: string) {
   const p: NotificationParams | null | undefined = n.params;
-  if (!p) return { title: n.title, body: n.body };
+  if (!p) return { title: n.title, body: n.body, space: null as string | null };
 
-  const units = (key = "units") => formatUnits(num(p[key]), (str(p.mode) || "percent") as ShareMode, str(p.unit), lng);
-  const money = (key: string) => formatMoney(num(p[key]), lng);
-  const base = { lng, actor: str(p.actor), item: str(p.item) };
+  const mode = (str(p.mode) || "percent") as ShareMode;
+  const units = (key = "units") => formatUnits(num(p[key]), mode, str(p.unit), lng);
+  const currency = str(p.currency) || "USD";
+  const money = (key: string) => formatMoney(num(p[key]), currency, lng);
+  const base = { lng, actor: str(p.actor), item: str(p.item), space: str(p.space) };
 
   let key: string = n.type;
   let vars: Record<string, unknown> = base;
-  switch (n.type as NotificationType) {
+  switch (n.type) {
     case "new_request":
       vars = { ...base, units: units(), cost: money("cost") };
       break;
@@ -30,10 +32,7 @@ export function renderNotification(n: Pick<AppNotification, "type" | "title" | "
       const remaining = num(p.remaining);
       const remainingText =
         remaining > 0
-          ? t("notifications.types.remaining", {
-              lng,
-              units: formatUnits(remaining, (str(p.mode) || "percent") as ShareMode, str(p.unit), lng),
-            })
+          ? t("notifications.types.remaining", { lng, units: formatUnits(remaining, mode, str(p.unit), lng) })
           : t("notifications.types.nothingLeft", { lng });
       vars = { ...base, units: units(), cost: money("cost"), remainingText };
       break;
@@ -48,10 +47,17 @@ export function renderNotification(n: Pick<AppNotification, "type" | "title" | "
     case "message":
       vars = { ...base, text: str(p.text) };
       break;
+    case "role_changed":
+      vars = { ...base, role: t(`roles.${str(p.role) || "member"}`, { lng }) };
+      break;
+    case "digest":
+      vars = { ...base, count: num(p.count), formatted: formatNumber(num(p.count), lng) };
+      break;
   }
   return {
     title: t(`notifications.types.${key}.title`, vars),
     body: t(`notifications.types.${key}.body`, vars),
+    space: str(p.space) || null,
   };
 }
 

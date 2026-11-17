@@ -1,6 +1,14 @@
+/**
+ * Deterministic demo data (times are relative to "now" so deadlines stay meaningful).
+ * Six Spaces cover the interesting cases: different types and currencies, private vs discoverable,
+ * open vs approval joining, and a Space the main demo user (Jordan) is NOT a member of.
+ */
+import { DEFAULT_PREFS } from "@/lib/notification-policy";
+import { SPACE_TYPES } from "@/lib/spaces";
 import type {
   AppNotification,
-  CoworkingSpace,
+  FavoriteItem,
+  JoinRequest,
   Membership,
   Message,
   NotificationParams,
@@ -9,39 +17,53 @@ import type {
   Profile,
   PurchaseRecord,
   SharingRequest,
+  Space,
+  SpaceInvite,
+  SpaceNotificationLevel,
+  SpaceRole,
+  SpaceType,
 } from "@/types";
 
 export interface DemoDb {
   version: number;
   profiles: Profile[];
-  spaces: CoworkingSpace[];
+  spaces: Space[];
   memberships: Membership[];
+  invites: SpaceInvite[];
+  join_requests: JoinRequest[];
+  /** Failed invite lookups per user (brute-force protection). */
+  invite_attempts: { user_id: string; at: number }[];
   requests: SharingRequest[];
   participants: Participant[];
   messages: Message[];
-  notifications: AppNotification[];
+  notifications: (AppNotification & { dedupe_key?: string | null })[];
   purchases: PurchaseRecord[];
   prefs: Record<string, NotificationPrefs>;
+  space_prefs: { user_id: string; space_id: string; level: SpaceNotificationLevel }[];
+  favorites: FavoriteItem[];
+  /** Discovery notifications held for users on the daily digest. */
+  digest_queue: { user_id: string; space_id: string; request_id: string; created_at: string }[];
+  last_digest: Record<string, string>;
 }
 
-export const DB_VERSION = 2;
+export const DB_VERSION = 3;
 export const DEFAULT_USER_ID = "u-jordan";
 
-export const DEFAULT_PREFS: NotificationPrefs = {
-  new_requests: true,
-  joins: true,
-  matched: true,
-  purchases: true,
-  cancellations: true,
-  deadlines: true,
-  messages: true,
-  browser_push: false,
-};
+/** Deterministic invite codes used by the tests and the README walkthrough. */
+export const DEMO_INVITES = {
+  juniper: "JUNIPER-K7M3-Q9TX",
+  berlin: "BERLIN-H4KQ-7XMP",
+  berlinExpired: "BERLIN-EXPD-2345",
+  berlinRevoked: "BERLIN-RVKD-2345",
+  north: "NORTH-W8ZC-5RTB",
+  riverside: "RIVERSID-3NHU-6CYA",
+  hikers: "WEEKEND-9PJF-2KSV",
+} as const;
 
 export function buildSeed(nowMs = Date.now()): DemoDb {
   const at = (mins: number) => new Date(nowMs + mins * 60000).toISOString();
   const h = (hrs: number) => at(hrs * 60);
-  // "Today, 5 PM" — or two hours from now if it's already late in the day.
+  // "Today, 5 PM" — or two and a half hours from now if it's already late in the day.
   const today5 = new Date(nowMs);
   today5.setHours(17, 0, 0, 0);
   const breadDeadline = today5.getTime() - nowMs > 90 * 60000 ? today5.toISOString() : h(2.5);
@@ -52,7 +74,7 @@ export function buildSeed(nowMs = Date.now()): DemoDb {
     return d.toISOString();
   };
 
-  const space: CoworkingSpace = { id: "s-juniper", name: "Juniper Works", city: "Riverside Loft, 3rd floor" };
+  /* ── People ── */
   const people: [string, string, string, string][] = [
     ["u-jordan", "Jordan Lee", "Product designer", "#10b981"],
     ["u-alex", "Alex Rivera", "Frontend engineer", "#f97316"],
@@ -63,6 +85,9 @@ export function buildSeed(nowMs = Date.now()): DemoDb {
     ["u-hana", "Hana Kim", "UX researcher", "#14b8a6"],
     ["u-jonas", "Jonas Weber", "Backend engineer", "#6366f1"],
     ["u-zoe", "Zoe Martin", "Copywriter", "#ef4444"],
+    ["u-omar", "Omar Haddad", "Architect", "#0891b2"],
+    // A brand-new user without any Space — shows the onboarding flow.
+    ["u-lena", "Lena Fischer", "Student", "#d946ef"],
   ];
   const profiles: Profile[] = people.map(([id, full_name, title, avatar_color], i) => ({
     id,
@@ -70,25 +95,168 @@ export function buildSeed(nowMs = Date.now()): DemoDb {
     title,
     avatar_color,
     bio: "",
-    created_at: h(-24 * (90 - i * 5)),
+    locale: null,
+    created_at: h(-24 * (120 - i * 5)),
   }));
   profiles[0]!.bio = "Always up for splitting snacks. Desk 14 by the window.";
 
-  const memberships: Membership[] = profiles.map((p, i) => ({
-    user_id: p.id,
-    space_id: space.id,
-    role: i === 5 ? "admin" : "member",
-    joined_at: p.created_at,
-  }));
+  /* ── Spaces ── */
+  const spaces: Space[] = [];
+  const memberships: Membership[] = [];
+  const space = (
+    id: string,
+    s: Partial<Space> & Pick<Space, "name" | "type" | "currency" | "created_by">,
+    members: [string, SpaceRole][],
+    daysAgo: number,
+  ) => {
+    const created = h(-24 * daysAgo);
+    spaces.push({
+      id,
+      description: "",
+      emoji: SPACE_TYPES[s.type as SpaceType].emoji,
+      color: SPACE_TYPES[s.type as SpaceType].color,
+      cover_url: null,
+      language: "en",
+      location: null,
+      visibility: "private",
+      join_policy: "open",
+      archived_at: null,
+      created_at: created,
+      ...s,
+    });
+    for (const [i, [user_id, role]] of members.entries()) {
+      memberships.push({ space_id: id, user_id, role, joined_at: h(-24 * daysAgo + i * 5) });
+    }
+  };
 
-  // A second, unrelated coworking space: its members and requests must stay invisible to Juniper Works.
-  const otherSpace: CoworkingSpace = { id: "s-north", name: "Northside Hub", city: "Harbor Street 12" };
-  profiles.push({ id: "u-omar", full_name: "Omar Haddad", title: "Architect", avatar_color: "#0891b2", bio: "", created_at: h(-24 * 30) });
-  memberships.push({ user_id: "u-omar", space_id: otherSpace.id, role: "member", joined_at: h(-24 * 30) });
+  space(
+    "s-juniper",
+    {
+      name: "Juniper Works",
+      type: "coworking",
+      currency: "USD",
+      created_by: "u-leo",
+      description: "Coworking on the 3rd floor of the Riverside Loft. Split snacks, coffee and office supplies.",
+      location: "Riverside Loft, 3rd floor",
+    },
+    [
+      ["u-leo", "owner"],
+      ["u-priya", "admin"],
+      ["u-jordan", "member"],
+      ["u-alex", "member"],
+      ["u-sam", "member"],
+      ["u-mia", "member"],
+      ["u-hana", "member"],
+      ["u-jonas", "member"],
+      ["u-zoe", "member"],
+    ],
+    90,
+  );
+  space(
+    "s-berlin",
+    {
+      name: "Berlin Apartment",
+      type: "household",
+      currency: "EUR",
+      created_by: "u-jordan",
+      description: "Our flat in Kreuzberg — groceries, cleaning stuff and the occasional pizza.",
+      location: "Berlin-Kreuzberg",
+      language: "de",
+    },
+    [
+      ["u-jordan", "owner"],
+      ["u-alex", "member"],
+      ["u-mia", "member"],
+    ],
+    60,
+  );
+  space(
+    "s-uni",
+    {
+      name: "University Friends",
+      type: "university",
+      currency: "EUR",
+      created_by: "u-sam",
+      description: "Study group snacks and printing.",
+    },
+    [
+      ["u-sam", "owner"],
+      ["u-jordan", "admin"],
+      ["u-zoe", "member"],
+      ["u-hana", "member"],
+    ],
+    40,
+  );
+  space(
+    "s-north",
+    { name: "Northside Hub", type: "coworking", currency: "USD", created_by: "u-omar", location: "Harbor Street 12" },
+    [["u-omar", "owner"]],
+    30,
+  );
+  space(
+    "s-riverside",
+    {
+      name: "Riverside Neighbors",
+      type: "neighborhood",
+      currency: "EUR",
+      created_by: "u-hana",
+      description: "Bulk buys for the houses along the river. New neighbours welcome — we just say hi first.",
+      location: "Riverside, Berlin",
+      visibility: "discoverable",
+      join_policy: "approval",
+    },
+    [
+      ["u-hana", "owner"],
+      ["u-jonas", "member"],
+    ],
+    20,
+  );
+  space(
+    "s-hikers",
+    {
+      name: "Weekend Hikers",
+      type: "friends",
+      currency: "EUR",
+      created_by: "u-zoe",
+      description: "Trail snacks, gas canisters and shared gear for weekend trips.",
+      visibility: "discoverable",
+      join_policy: "open",
+    },
+    [
+      ["u-zoe", "owner"],
+      ["u-mia", "member"],
+    ],
+    15,
+  );
 
+  /* ── Invites ── */
+  const invites: SpaceInvite[] = [];
+  const invite = (id: string, space_id: string, code: string, created_by: string, extra: Partial<SpaceInvite> = {}) =>
+    invites.push({
+      id,
+      space_id,
+      code,
+      created_by,
+      created_at: h(-24 * 5),
+      expires_at: null,
+      max_uses: null,
+      uses: 0,
+      revoked_at: null,
+      ...extra,
+    });
+  invite("i-juniper", "s-juniper", DEMO_INVITES.juniper, "u-leo", { uses: 6 });
+  invite("i-berlin", "s-berlin", DEMO_INVITES.berlin, "u-jordan", { uses: 2, expires_at: h(24 * 30) });
+  invite("i-berlin-old", "s-berlin", DEMO_INVITES.berlinExpired, "u-jordan", { expires_at: h(-24) });
+  invite("i-berlin-revoked", "s-berlin", DEMO_INVITES.berlinRevoked, "u-jordan", { revoked_at: h(-48) });
+  invite("i-north", "s-north", DEMO_INVITES.north, "u-omar");
+  invite("i-riverside", "s-riverside", DEMO_INVITES.riverside, "u-hana");
+  invite("i-hikers", "s-hikers", DEMO_INVITES.hikers, "u-zoe");
+
+  /* ── Requests ── */
   const requests: SharingRequest[] = [];
   const participants: Participant[] = [];
   const purchases: PurchaseRecord[] = [];
+  const currencyOf = (spaceId: string) => spaces.find((s) => s.id === spaceId)!.currency;
 
   const req = (
     r: Partial<SharingRequest> & Pick<SharingRequest, "id" | "creator_id" | "item_name" | "category" | "total_price_cents" | "deadline">,
@@ -96,10 +264,12 @@ export function buildSeed(nowMs = Date.now()): DemoDb {
     createdMinsAgo: number,
   ) => {
     const created = at(-createdMinsAgo);
+    const space_id = r.space_id ?? "s-juniper";
     requests.push({
-      space_id: space.id,
+      space_id,
       description: "",
       image_url: null,
+      currency: currencyOf(space_id),
       share_mode: "percent",
       total_units: 100,
       unit_label: "%",
@@ -124,6 +294,7 @@ export function buildSeed(nowMs = Date.now()): DemoDb {
     }
   };
 
+  // Juniper Works (USD, coworking): the original sample requests, unchanged.
   req(
     {
       id: "r-bread",
@@ -381,6 +552,133 @@ export function buildSeed(nowMs = Date.now()): DemoDb {
     60 * 40,
   );
 
+  req(
+    {
+      id: "r-north-coffee",
+      space_id: "s-north",
+      creator_id: "u-omar",
+      item_name: "Espresso beans, 500g",
+      description: "Northside Hub only.",
+      category: "beverages",
+      total_price_cents: 1400,
+      deadline: h(20),
+    },
+    [["u-omar", 50]],
+    60,
+  );
+
+  // Berlin Apartment (EUR, household): weight, volume and percent splits.
+  req(
+    {
+      id: "r-apt-rice",
+      space_id: "s-berlin",
+      creator_id: "u-mia",
+      item_name: "Basmati rice, 5 kg",
+      description: "Big bag from the Asia market — much cheaper per kilo.",
+      category: "groceries",
+      total_price_cents: 1250,
+      share_mode: "weight",
+      total_units: 5000,
+      unit_label: "g",
+      deadline: h(28),
+      store: "Asia Markt Kottbusser Tor",
+    },
+    [["u-mia", 2000]],
+    80,
+  );
+  req(
+    {
+      id: "r-apt-detergent",
+      space_id: "s-berlin",
+      creator_id: "u-jordan",
+      item_name: "Laundry detergent, 3 L",
+      category: "household",
+      total_price_cents: 900,
+      share_mode: "volume",
+      total_units: 3000,
+      unit_label: "ml",
+      deadline: h(50),
+      store: "dm Drogerie",
+    },
+    [
+      ["u-jordan", 1000],
+      ["u-alex", 1000],
+    ],
+    200,
+  );
+  req(
+    {
+      id: "r-apt-bread",
+      space_id: "s-berlin",
+      creator_id: "u-alex",
+      item_name: "Rye bread loaf",
+      description: "Fresh from the Bäckerei on the corner.",
+      category: "food",
+      total_price_cents: 420,
+      deadline: h(6),
+      store: "Bäckerei Kaiser",
+    },
+    [["u-alex", 50]],
+    25,
+  );
+
+  // University Friends (EUR): equal split between four people.
+  req(
+    {
+      id: "r-uni-snacks",
+      space_id: "s-uni",
+      creator_id: "u-sam",
+      item_name: "Exam-week snack box",
+      description: "Nuts, fruit bars and dark chocolate for the study sessions.",
+      category: "snacks",
+      total_price_cents: 1600,
+      share_mode: "equal",
+      total_units: 4,
+      unit_label: "portions",
+      deadline: h(40),
+    },
+    [
+      ["u-sam", 1],
+      ["u-zoe", 1],
+    ],
+    300,
+  );
+
+  // Riverside Neighbors and Weekend Hikers: visible only to their members.
+  req(
+    {
+      id: "r-river-compost",
+      space_id: "s-riverside",
+      creator_id: "u-hana",
+      item_name: "Organic compost, 40 L",
+      category: "household",
+      total_price_cents: 1500,
+      share_mode: "volume",
+      total_units: 40000,
+      unit_label: "ml",
+      deadline: h(72),
+    },
+    [["u-hana", 20000]],
+    500,
+  );
+  req(
+    {
+      id: "r-hike-gas",
+      space_id: "s-hikers",
+      creator_id: "u-zoe",
+      item_name: "Camping gas canisters (4)",
+      category: "other",
+      total_price_cents: 2000,
+      share_mode: "quantity",
+      total_units: 4,
+      unit_label: "canisters",
+      deadline: h(96),
+    },
+    [["u-zoe", 2]],
+    700,
+  );
+
+  /* ── Messages ── */
   const messages: Message[] = [
     {
       id: "m1",
@@ -412,114 +710,176 @@ export function buildSeed(nowMs = Date.now()): DemoDb {
       created_at: at(-85),
     },
     { id: "m6", request_id: "r-pastries", user_id: "u-alex", body: "Paid you, thanks Jordan! 🥐", created_at: h(-25) },
+    { id: "m7", request_id: "r-apt-detergent", user_id: "u-alex", body: "I'll pick it up on Saturday 🧺", created_at: at(-150) },
   ];
 
-  req(
-    {
-      id: "r-north-coffee",
-      space_id: otherSpace.id,
-      creator_id: "u-omar",
-      item_name: "Espresso beans, 500g",
-      description: "Northside Hub only.",
-      category: "beverages",
-      total_price_cents: 1400,
-      deadline: h(20),
-    },
-    [["u-omar", 50]],
-    60,
-  );
-
+  /* ── Notifications for Jordan ── */
   const n = (
     id: string,
     type: AppNotification["type"],
-    request_id: string,
+    space_id: string,
+    request_id: string | null,
     actor_id: string | null,
     title: string,
     body: string,
     params: NotificationParams,
     minsAgo: number,
     read = false,
-  ): AppNotification => ({ id, user_id: DEFAULT_USER_ID, request_id, actor_id, type, title, body, params, read, created_at: at(-minsAgo) });
+  ): AppNotification => ({
+    id,
+    user_id: DEFAULT_USER_ID,
+    space_id,
+    request_id,
+    actor_id,
+    type,
+    priority: type === "new_request" ? "discovery" : "critical",
+    title,
+    body,
+    params,
+    silent: false,
+    read,
+    created_at: at(-minsAgo),
+  });
 
   const notifications: AppNotification[] = [
     n(
       "n1",
       "new_request",
+      "s-juniper",
       "r-bread",
       "u-alex",
       "New sharing request",
       "Alex wants to buy Sourdough loaf and is looking for someone to share the remaining 50%. Join and pay only $3.00!",
-      { actor: "Alex", item: "Sourdough loaf", units: 50, mode: "percent", unit: "%", cost: 300 },
+      { space: "Juniper Works", actor: "Alex", item: "Sourdough loaf", units: 50, mode: "percent", unit: "%", cost: 300, currency: "USD" },
       35,
     ),
     n(
       "n2",
       "new_request",
-      "r-sticky",
-      "u-leo",
+      "s-berlin",
+      "r-apt-bread",
+      "u-alex",
       "New sharing request",
-      "Leo wants to buy Sticky notes mega pack and is looking for someone to share the remaining 16 pads. Join and pay only $12.00!",
-      { actor: "Leo", item: "Sticky notes mega pack", units: 16, mode: "quantity", unit: "pads", cost: 1200 },
-      90,
+      "Alex wants to buy Rye bread loaf and is looking for someone to share the remaining 50%. Join and pay only €2.10!",
+      {
+        space: "Berlin Apartment",
+        actor: "Alex",
+        item: "Rye bread loaf",
+        units: 50,
+        mode: "percent",
+        unit: "%",
+        cost: 210,
+        currency: "EUR",
+      },
+      25,
     ),
     n(
       "n3",
       "joined",
+      "s-juniper",
       "r-bananas",
       "u-mia",
       "Mia joined Bananas (bunch of 6)",
       "Mia claimed 2 bananas for $0.80. 2 bananas left.",
-      { actor: "Mia", item: "Bananas (bunch of 6)", units: 2, mode: "quantity", unit: "bananas", cost: 80, remaining: 2, changed: false },
+      {
+        space: "Juniper Works",
+        actor: "Mia",
+        item: "Bananas (bunch of 6)",
+        units: 2,
+        mode: "quantity",
+        unit: "bananas",
+        cost: 80,
+        currency: "USD",
+        remaining: 2,
+        changed: false,
+      },
       105,
     ),
     n(
       "n4",
       "fully_matched",
+      "s-juniper",
       "r-coffee",
       null,
       "Fully matched! 🎉",
       "Ethiopian coffee beans, 1kg is 100% claimed. Decide who buys it in the chat.",
-      { item: "Ethiopian coffee beans, 1kg" },
+      { space: "Juniper Works", item: "Ethiopian coffee beans, 1kg" },
       55,
       true,
     ),
     n(
       "n5",
       "purchasing",
+      "s-juniper",
       "r-soap",
       "u-jonas",
       "Purchase in progress",
       "Jonas is buying Eco dish soap refill, 5L. Check the chat for pickup details.",
-      { actor: "Jonas", item: "Eco dish soap refill, 5L" },
+      { space: "Juniper Works", actor: "Jonas", item: "Eco dish soap refill, 5L" },
       95,
       true,
     ),
     n(
       "n6",
       "purchase_confirmed",
+      "s-juniper",
       "r-pastries",
       "u-jordan",
       "Purchase confirmed",
       "Bakery pastry box was bought for $14.80. Your share: $7.40.",
-      { item: "Bakery pastry box", total: 1480, share: 740, buyer: "Jordan" },
+      { space: "Juniper Works", item: "Bakery pastry box", total: 1480, share: 740, buyer: "Jordan", currency: "USD" },
       60 * 27,
       true,
     ),
   ];
 
+  /* ── Preferences & favourites ── */
   const prefs: Record<string, NotificationPrefs> = {};
-  for (const p of profiles) prefs[p.id] = { ...DEFAULT_PREFS };
+  for (const p of profiles) prefs[p.id] = structuredClone(DEFAULT_PREFS);
+  const favorites: FavoriteItem[] = [
+    {
+      id: "f-oatmilk",
+      user_id: DEFAULT_USER_ID,
+      item_name: "Barista oat milk, 6-pack",
+      category: "beverages",
+      share_mode: "quantity",
+      total_units: 6,
+      unit_label: "cartons",
+      total_price_cents: 1440,
+      store: "Wholesale Club",
+      created_at: h(-24 * 10),
+    },
+    {
+      id: "f-coffee",
+      user_id: DEFAULT_USER_ID,
+      item_name: "Coffee beans, 1kg",
+      category: "beverages",
+      share_mode: "weight",
+      total_units: 1000,
+      unit_label: "g",
+      total_price_cents: 2400,
+      store: null,
+      created_at: h(-24 * 9),
+    },
+  ];
 
   return {
     version: DB_VERSION,
     profiles,
-    spaces: [space, otherSpace],
+    spaces,
     memberships,
+    invites,
+    join_requests: [],
+    invite_attempts: [],
     requests,
     participants,
     messages,
     notifications,
     purchases,
     prefs,
+    space_prefs: [],
+    favorites,
+    digest_queue: [],
+    last_digest: {},
   };
 }

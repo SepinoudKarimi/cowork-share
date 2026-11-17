@@ -5,7 +5,8 @@ import type { ShareMode } from "@/types";
 type Lng = string | undefined;
 const loc = (lng: Lng) => intlLocale(lng ?? currentLanguage());
 
-export function formatMoney(cents: number, lng?: Lng, currency = "USD") {
+/** Money in the request's/Space's currency, formatted for the reader's language. */
+export function formatMoney(cents: number, currency = "USD", lng?: Lng) {
   return new Intl.NumberFormat(loc(lng), { style: "currency", currency }).format(cents / 100);
 }
 
@@ -18,10 +19,27 @@ export function formatPercent(pct: number, lng?: Lng) {
   return new Intl.NumberFormat(loc(lng), { style: "percent", maximumFractionDigits: 0 }).format(pct / 100);
 }
 
-/** "50%" in percent mode, "3 eggs" in quantity mode (unit labels are user-entered, so not translated). */
+function formatMeasure(value: number, unit: "gram" | "kilogram" | "milliliter" | "liter", lng: Lng) {
+  return new Intl.NumberFormat(loc(lng), { style: "unit", unit, unitDisplay: "short", maximumFractionDigits: 2 }).format(value);
+}
+
+/**
+ * A share in its natural unit: "50%", "3 eggs", "300 g", "1.5 kg", "750 ml", "1 L", "2 portions".
+ * `units` are base units (grams for weight, millilitres for volume). Custom unit labels are user-entered.
+ */
 export function formatUnits(units: number, mode: ShareMode, unitLabel: string, lng?: Lng) {
-  if (mode === "percent") return formatPercent(units, lng);
-  return `${formatNumber(units, lng)} ${unitLabel || i18n.t("units.defaultLabel", { lng })}`;
+  switch (mode) {
+    case "percent":
+      return formatPercent(units, lng);
+    case "weight":
+      return units >= 1000 ? formatMeasure(units / 1000, "kilogram", lng) : formatMeasure(units, "gram", lng);
+    case "volume":
+      return units >= 1000 ? formatMeasure(units / 1000, "liter", lng) : formatMeasure(units, "milliliter", lng);
+    case "equal":
+      return i18n.t("units.portions", { count: units, lng, formatted: formatNumber(units, lng) });
+    default:
+      return `${formatNumber(units, lng)} ${unitLabel || i18n.t("units.defaultLabel", { lng })}`;
+  }
 }
 
 export function timeAgo(iso: string, now = Date.now(), lng?: Lng) {

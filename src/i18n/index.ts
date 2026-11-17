@@ -1,34 +1,20 @@
 import i18n from "i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 import { initReactI18next } from "react-i18next";
+import {
+  FALLBACK_LANGUAGE,
+  isSupportedLanguage,
+  LANGUAGE_STORAGE_KEY,
+  LANGUAGES,
+  type Language,
+  normalizeLanguage,
+  SUPPORTED_LANGUAGES,
+} from "./languages";
 import de from "./locales/de.json";
 import en from "./locales/en.json";
 import fa from "./locales/fa.json";
 
-export const LANGUAGES = {
-  en: { native: "English", flag: "🇬🇧", dir: "ltr", intl: "en-US" },
-  fa: { native: "فارسی", flag: "🇮🇷", dir: "rtl", intl: "fa-IR" },
-  de: { native: "Deutsch", flag: "🇩🇪", dir: "ltr", intl: "de-DE" },
-} as const;
-
-export type Language = keyof typeof LANGUAGES;
-export const SUPPORTED_LANGUAGES = Object.keys(LANGUAGES) as Language[];
-export const FALLBACK_LANGUAGE: Language = "en";
-export const LANGUAGE_STORAGE_KEY = "sharebite:lang";
-
-/** Map anything ("de-AT", "FA", undefined, "xx") to a supported language. */
-export function normalizeLanguage(lng: string | null | undefined): Language {
-  const base = (lng ?? "").toLowerCase().split(/[-_]/)[0] as Language;
-  return SUPPORTED_LANGUAGES.includes(base) ? base : FALLBACK_LANGUAGE;
-}
-
-export function isSupportedLanguage(lng: unknown): lng is Language {
-  return typeof lng === "string" && (SUPPORTED_LANGUAGES as string[]).includes(lng);
-}
-
-export function directionOf(lng: string | null | undefined): "ltr" | "rtl" {
-  return LANGUAGES[normalizeLanguage(lng)].dir;
-}
+export * from "./languages";
 
 export function currentLanguage(): Language {
   return normalizeLanguage(i18n.resolvedLanguage ?? i18n.language);

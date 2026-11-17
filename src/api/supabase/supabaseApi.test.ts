@@ -27,6 +27,8 @@ const row = {
   deadline_reminder_sent: false,
   created_at: "2026-01-01T00:00:00Z",
   updated_at: "2026-01-01T00:00:00Z",
+  currency: "EUR",
+  space: { id: "s-1", name: "Berlin Apartment", emoji: "🏠", color: "#f97316" },
   creator: profile("u-a"),
   participants: [
     {
@@ -58,19 +60,15 @@ const server = setupServer(
     const body = await request.json();
     calls.push({ url: String(params.fn), body });
     if (params.fn === "join_request" && (body as { p_units: number }).p_units > 25) {
-      return HttpResponse.json(
-        { code: "P0001", message: "Only 25% is still available — someone may have just joined.", details: null, hint: null },
-        { status: 400 },
-      );
+      return HttpResponse.json({ code: "P0001", message: "onlyAvailable", details: null, hint: null }, { status: 400 });
     }
+    if (params.fn === "preview_invite") return HttpResponse.json({ error: "inviteInvalid" });
     if (params.fn === "cancel_request") {
-      return HttpResponse.json(
-        { code: "42501", message: "Only the creator can cancel this request.", details: null, hint: null },
-        { status: 403 },
-      );
+      return HttpResponse.json({ code: "42501", message: "onlyCreatorCancel", details: null, hint: null }, { status: 403 });
     }
     return new HttpResponse(null, { status: 204 });
   }),
+  http.get(`${URL}/rest/v1/space_memberships`, () => HttpResponse.json([{ user_id: "u-a" }])),
   http.get(`${URL}/rest/v1/sharing_requests`, ({ request }) => {
     const single = request.headers.get("accept")?.includes("vnd.pgrst.object");
     return HttpResponse.json(single ? row : [row]);
@@ -94,7 +92,15 @@ describe("Supabase adapter (mocked with MSW)", () => {
   it("shapes request rows: creator first, claimed and remaining units, purchase", async () => {
     const [r] = await api.listRequests("s-1");
     expect(r!.participants.map((p) => p.user_id)).toEqual(["u-a", "u-b"]);
-    expect(r).toMatchObject({ claimed_units: 75, remaining_units: 25, purchase: null });
+    expect(r).toMatchObject({
+      claimed_units: 75,
+      remaining_units: 25,
+      purchase: null,
+      currency: "EUR",
+      space: { name: "Berlin Apartment" },
+    });
+    // u-b has left the Space: still shown on the request, flagged as a former member.
+    expect(r!.participants.map((p) => p.is_member)).toEqual([true, false]);
   });
 
   it("joins through the atomic join_request RPC", async () => {
@@ -106,10 +112,14 @@ describe("Supabase adapter (mocked with MSW)", () => {
   it("maps database errors to typed API errors", async () => {
     const conflict = await api.joinRequest("r-1", 30).catch((e: unknown) => e);
     expect(conflict).toBeInstanceOf(ApiError);
-    expect(conflict).toMatchObject({ code: "conflict", message: expect.stringContaining("Only 25%") });
+    expect(conflict).toMatchObject({ code: "conflict", key: "onlyAvailable" });
 
     const forbidden = await api.cancelRequest("r-1").catch((e: unknown) => e);
-    expect(forbidden).toMatchObject({ code: "forbidden" });
+    expect(forbidden).toMatchObject({ code: "forbidden", key: "onlyCreatorCancel" });
+  });
+
+  it("turns invite lookups that return an error into typed errors (the attempt was still recorded)", async () => {
+    await expect(api.previewInvite("NOPE-2345-6789")).rejects.toMatchObject({ key: "inviteInvalid", code: "not_found" });
   });
 
   it("requires a signed-in user for profile writes", async () => {
