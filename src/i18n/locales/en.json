@@ -1,22 +1,19 @@
 {
   "app": {
     "name": "ShareBite",
-    "tagline": "Buy together, waste less 🌱",
-    "taglineBody": "Split a loaf, a crate or a mega-pack with the people at the next desk.",
+    "tagline": "Buy together, share the rest.",
+    "taglineBody": "Split a loaf, a crate or a family pack with the people in your Spaces.",
     "demoBadge": "Demo mode · data is stored in this browser",
     "loading": "Loading…"
   },
   "nav": {
     "home": "Home",
-    "explore": "Explore",
     "activity": "My activity",
     "activityShort": "Activity",
     "notifications": "Notifications",
     "notificationsUnread_one": "Notifications ({{count}} unread)",
     "notificationsUnread_other": "Notifications ({{count}} unread)",
-    "profile": "Profile",
     "create": "Create request",
-    "menuProfile": "Profile & preferences",
     "actAs": "Demo · act as another member",
     "actingAs": "You're now acting as {{name}}",
     "actingAsHint": "Open another tab to be two members at once.",
@@ -24,7 +21,20 @@
     "resetDemo": "Reset demo data",
     "toggleTheme": "Toggle dark mode",
     "back": "Back",
-    "mainNav": "Main navigation"
+    "mainNav": "Main navigation",
+    "account": "Account",
+    "breadcrumb": "Breadcrumb",
+    "everywhere": "Everywhere",
+    "members": "Members",
+    "notificationsShort": "Inbox",
+    "requests": "Requests",
+    "settings": "Settings",
+    "skipToContent": "Skip to main content",
+    "spaceDashboard": "Overview",
+    "spaceNav": "{{space}} navigation",
+    "spaceSettings": "Space settings",
+    "spaces": "Spaces",
+    "thisSpace": "This Space"
   },
   "lang": {
     "label": "Language",
@@ -50,7 +60,9 @@
     "members_one": "{{count}} member",
     "members_other": "{{count}} members",
     "people_one": "{{count}} person",
-    "people_other": "{{count}} people"
+    "people_other": "{{count}} people",
+    "retry": "Try again",
+    "totalEstimated": "Total (est.)"
   },
   "category": {
     "food": "Food",
@@ -86,36 +98,53 @@
     "justNow": "just now"
   },
   "units": {
-    "defaultLabel": "units"
+    "defaultLabel": "units",
+    "g": "g",
+    "kg": "kg",
+    "ml": "ml",
+    "l": "L",
+    "portions_one": "{{formatted}} portion",
+    "portions_other": "{{formatted}} portions"
   },
   "dashboard": {
     "greeting_morning": "Good morning, {{name}} 👋",
     "greeting_afternoon": "Good afternoon, {{name}} 👋",
     "greeting_evening": "Good evening, {{name}} 👋",
-    "heroTitle": "Need just half of something?",
-    "heroBody": "Start a request and split it with the people at {{space}}. It takes about ten seconds.",
     "quick": {
       "bread": "Bread",
       "milk": "Milk",
       "coffee": "Coffee beans",
       "fruit": "Fruit",
-      "office": "Office supplies"
+      "office": "Office supplies",
+      "rice": "Rice"
     },
     "statSaved": "You saved",
     "statActive": "Active",
     "statShared": "Items shared",
-    "endingSoon": "Ending soon",
-    "endingSoonSub": "Last chance to grab a share",
-    "unitsLeft": "{{units}} left",
-    "yourActive": "Your active shares",
-    "yourActiveSub": "Requests you created or joined",
-    "allActivity": "All activity",
-    "yourShare": "Your share:",
     "openForSharing": "Open for sharing",
     "openForSharingSub": "Join a purchase and pay only for your part",
     "exploreAll": "Explore all",
     "emptyTitle": "Nothing to join right now",
-    "emptyBody": "Be the first! Post something you'd like to split and your coworkers will get a notification."
+    "emptyBody": "Be the first! Post something you'd like to split and the other members get notified.",
+    "globalTitle": "Everything you're sharing",
+    "globalBody_one": "Across your {{count}} Space.",
+    "globalBody_other": "Across your {{count}} Spaces.",
+    "attentionTitle": "Needs your attention",
+    "attentionSub": "Things only you can move forward",
+    "attention": {
+      "decideBuyer": "Decide who buys {{item}}",
+      "confirmPurchase": "Confirm your purchase of {{item}}",
+      "payBack": "Pay back {{amount}} for {{item}}",
+      "endingSoon": "{{item}} ends in {{time}}",
+      "joinRequests_one": "{{count}} person wants to join",
+      "joinRequests_other": "{{count}} people want to join"
+    },
+    "acrossSpaces": "From all your Spaces, ending soonest first",
+    "nothingOpen": "Nothing open to join right now.",
+    "upcoming": "Upcoming deadlines",
+    "noDeadlines": "No deadlines coming up.",
+    "recent": "Latest updates",
+    "seeAll": "See all"
   },
   "card": {
     "open": "Open {{item}}",
@@ -125,11 +154,12 @@
     "left": "{{units}} left · {{cost}}",
     "sharing_one": "{{count}} sharing",
     "sharing_other": "{{count}} sharing",
-    "you": "You: {{units}}"
+    "you": "You: {{units}}",
+    "joinItem": "Join {{item}}"
   },
   "explore": {
-    "title": "Explore",
-    "description": "Find something to split with your coworkers.",
+    "title": "Requests",
+    "description": "Everything being shared in {{space}}.",
     "searchPlaceholder": "Search bread, coffee, batteries…",
     "searchLabel": "Search requests",
     "clearSearch": "Clear search",
@@ -143,7 +173,7 @@
     "endsToday": "Ends today",
     "next24h": "Next 24 hours",
     "thisWeek": "This week",
-    "maxPrice": "Max total price ($)",
+    "maxPrice": "Max price ({{symbol}})",
     "noLimit": "No limit",
     "minAvailable": "Available share ≥ {{pct}}",
     "sortBy": "Sort by",
@@ -159,7 +189,7 @@
   },
   "create": {
     "title": "Create a sharing request",
-    "description": "Tell your coworkers what you're buying and how much you need.",
+    "description": "Say what you're buying and how much of it you need.",
     "quickStart": "Quick start:",
     "templates": {
       "bread": "Sourdough loaf",
@@ -169,9 +199,9 @@
       "coffee": "Coffee beans, 1kg",
       "fruit": "Whole watermelon",
       "office": "Sticky notes mega pack",
-      "officeUnit": "pads"
+      "officeUnit": "pads",
+      "rice": "Basmati rice, 5 kg"
     },
-    "item": "The item",
     "photo": "Photo",
     "removePhoto": "Remove photo",
     "name": "Item name",
@@ -180,16 +210,12 @@
     "category": "Category",
     "price": "Total estimated price",
     "split": "How should it be split?",
-    "byPercent": "By percentage",
-    "byQuantity": "By quantity",
-    "totalQuantity": "Total quantity",
     "unit": "Unit",
     "unitPlaceholder": "eggs, cartons, pads…",
     "defaultUnit": "pieces",
     "iWant": "I want",
     "youPay": "You pay (est.)",
     "availableForOthers": "Available for others",
-    "whenWhere": "When & where",
     "deadline": "Purchase deadline",
     "deadlines": {
       "in1h": "In 1 hour",
@@ -207,16 +233,46 @@
     "thisItem": "this item",
     "youShare": "You · {{units}}",
     "openUnits": "{{units}} open",
-    "coworkersSee": "Coworkers will see",
+    "coworkersSee": "Members will see",
     "deadlineLine": "Deadline: {{date}}",
     "submit_one": "Post & notify {{count}} member",
     "submit_other": "Post & notify {{count}} members",
     "cancelHint": "You can cancel any time before it's purchased.",
     "posted": "Request posted!",
-    "postedBody_one": "{{count}} member at your space was notified.",
-    "postedBody_other": "{{count}} members at your space were notified.",
+    "postedBody_one": "{{count}} member in {{space}} was notified.",
+    "postedBody_other": "{{count}} members in {{space}} were notified.",
     "fixFields": "Please fix the highlighted fields.",
-    "imageError": "Couldn't read that image."
+    "imageError": "Couldn't read that image.",
+    "whichSpace": "Share in",
+    "notifiesSpace_one": "{{count}} other member will be notified",
+    "notifiesSpace_other": "{{count}} other members will be notified",
+    "matchTitle": "Someone is already sharing this",
+    "matchBody": "{{name}} has {{units}} left · about {{cost}}",
+    "matchJoin": "Join instead",
+    "matchDismiss": "Not the same",
+    "moreDetails": "Photo, description, store & notes",
+    "descriptionLabel": "Description",
+    "saveFavorite": "Save as a favourite for next time",
+    "modes": {
+      "percent": "Percent",
+      "quantity": "Pieces",
+      "weight": "Weight",
+      "volume": "Volume",
+      "equal": "Equal"
+    },
+    "modeHints": {
+      "percent": "Split by percentage — great for a loaf of bread or a cake.",
+      "quantity": "Split countable items — eggs, cartons, pads.",
+      "weight": "Split by weight — rice, coffee, flour. Enter the total in g or kg.",
+      "volume": "Split by volume — oil, detergent, juice. Enter the total in ml or L.",
+      "equal": "Everyone pays the same — choose how many portions."
+    },
+    "totalLabel": {
+      "quantity": "Total quantity",
+      "weight": "Total weight",
+      "volume": "Total volume",
+      "equal": "Number of portions"
+    }
   },
   "validation": {
     "nameRequired": "What are you buying?",
@@ -224,9 +280,17 @@
     "priceRequired": "Enter the estimated total price.",
     "priceInvalid": "Enter a valid amount, e.g. 6.50.",
     "deadlineFuture": "Pick a time in the future.",
-    "unitsMin": "At least 2 units so it can be shared.",
-    "unitsMax": "At most {{max}} units.",
-    "creatorShare": "Keep some of the item available for others."
+    "unitsMin": "At least 2 so it can be shared.",
+    "unitsMax": "At most {{max}}.",
+    "creatorShare": "Keep some of the item available for others.",
+    "peopleMin": "At least 2 portions so it can be shared.",
+    "spaceNameMin": "Give your Space a name.",
+    "spaceNameMax": "Keep the name under {{max}} characters.",
+    "descriptionMax": "Keep the description under {{max}} characters.",
+    "locationMax": "Keep the location short.",
+    "currencyInvalid": "Choose a supported currency.",
+    "imageInvalid": "That image can't be used.",
+    "imageTooLarge": "That image is too large."
   },
   "join": {
     "title": "Join {{item}}",
@@ -250,7 +314,32 @@
     "doneBody": "You claimed {{units}} of {{item}} for about {{cost}}.",
     "doneMatched": "The item is now fully matched — coordinate the purchase in the chat.",
     "doneNotified": "{{name}} has been notified.",
-    "openChat": "Open request & chat"
+    "openChat": "Open request & chat",
+    "description": "Enter the invite code you received to see which Space it belongs to.",
+    "codeLabel": "Invite code",
+    "codeHint": "Looks like BERLIN-X7K9-M2QD. You can also paste the whole invite link.",
+    "continue": "Continue",
+    "noCode": "No code?",
+    "alreadyMember": "You're already a member of this Space.",
+    "pending": "Pending",
+    "pendingBody": "Your request is waiting for an admin to approve it.",
+    "approvalHint": "An admin approves new members. You'll get a notification.",
+    "openHint": "You'll join immediately and can see its requests.",
+    "otherCode": "Use another code",
+    "openSpace": "Open Space",
+    "askToJoin": "Ask to join",
+    "joinNow": "Join",
+    "joinSpace": "Join {{space}}",
+    "needsApproval": "Needs approval",
+    "openToJoin": "Open to join",
+    "requestSent": "Request sent to {{space}}",
+    "welcome": "Welcome to {{space}}!",
+    "status": {
+      "expired": "This invite code has expired. Ask for a new one.",
+      "revoked": "This invite code was revoked. Ask for a new one.",
+      "exhausted": "This invite code has been used up. Ask for a new one."
+    },
+    "pageTitle": "Join a Space"
   },
   "details": {
     "notFoundTitle": "Request not found",
@@ -280,7 +369,10 @@
     "payBuyer": "pay {{name}}",
     "joinFrom": "Join from",
     "perUnit": "per {{unit}} · up to {{units}}",
-    "perPercent": "1%"
+    "perPercent": "1%",
+    "repeat": "Buy again",
+    "repeatItem": "Buy {{item}} again",
+    "saveFavorite": "Save as favourite"
   },
   "actions": {
     "joinSharing": "Join sharing",
@@ -341,7 +433,7 @@
   },
   "activity": {
     "title": "My sharing activity",
-    "description": "Everything you've created, joined and shared.",
+    "description": "Everything you've created, joined and shared — in every Space.",
     "totalSaved": "Total saved",
     "pendingSavings": "+{{amount}} pending",
     "vsAlone": "vs. buying alone",
@@ -372,11 +464,12 @@
       "historyTitle": "No history yet",
       "historyBody": "Completed, cancelled and expired requests are kept here."
     },
-    "exploreRequests": "Explore requests",
+    "exploreRequests": "Find something to join",
     "createdByYou": "· created by you",
     "deadlineOn": "Deadline {{date}}",
     "updated": "Updated {{time}}",
-    "paymentPending": "· payment pending"
+    "paymentPending": "· payment pending",
+    "filterSpace": "Filter by Space"
   },
   "notifications": {
     "title": "Notifications",
@@ -392,11 +485,11 @@
     "earlier": "Earlier",
     "emptyTitle": "No notifications yet",
     "emptyUnreadTitle": "No unread notifications",
-    "emptyBody": "You'll hear about new requests, people joining yours, purchases and deadlines here.",
+    "emptyBody": "New requests, people joining, purchases and deadlines from your Spaces show up here.",
     "view": "View",
     "types": {
       "new_request": {
-        "title": "New sharing request",
+        "title": "New request: {{item}}",
         "body": "{{actor}} wants to buy {{item}} and is looking for someone to share the remaining {{units}}. Join and pay only {{cost}}!"
       },
       "joined": {
@@ -440,12 +533,43 @@
       "message": {
         "title": "{{actor}} · {{item}}",
         "body": "{{text}}"
+      },
+      "member_joined": {
+        "title": "{{actor}} joined {{space}}",
+        "body": "Say hi — they can now see and join requests."
+      },
+      "join_request": {
+        "title": "{{actor}} wants to join {{space}}",
+        "body": "Approve or decline the request on the members page."
+      },
+      "join_approved": {
+        "title": "You're in! Welcome to {{space}}",
+        "body": "Your request to join was approved."
+      },
+      "join_rejected": {
+        "title": "Join request declined",
+        "body": "Your request to join {{space}} wasn't approved."
+      },
+      "role_changed": {
+        "title": "Your role changed",
+        "body": "You're now {{role}} in {{space}}."
+      },
+      "member_removed": {
+        "title": "Removed from {{space}}",
+        "body": "You no longer have access to this Space."
+      },
+      "digest": {
+        "title": "Your daily digest",
+        "body_one": "{{formatted}} new request in {{space}}.",
+        "body_other": "{{formatted}} new requests in {{space}}."
       }
-    }
+    },
+    "important": "Important",
+    "show": "Show",
+    "preferences": "Preferences",
+    "quietDelivered": "Arrived during quiet hours"
   },
   "profile": {
-    "title": "Profile",
-    "description": "How coworkers see you, and what you hear about.",
     "personal": "Personal information",
     "avatarColor": "Avatar color {{color}}",
     "fullName": "Full name",
@@ -455,9 +579,7 @@
     "aboutPlaceholder": "Desk 14 by the window, usually in by 9.",
     "saved": "Profile saved",
     "language": "Language",
-    "languageBody": "Choose the language for the whole app. It's saved to your profile.",
     "notifications": "Notifications",
-    "notificationsBody": "Choose what lands in your notification center.",
     "desktop": "Desktop notifications",
     "desktopUnsupported": "Not supported in this browser.",
     "desktopDenied": "Blocked in browser settings.",
@@ -465,37 +587,21 @@
     "desktopBlockedToast": "Browser notifications are blocked. Allow them in your browser's site settings.",
     "desktopOnToast": "Desktop notifications on",
     "desktopOnBody": "You'll get them while ShareBite is open in a background tab.",
-    "prefs": {
-      "new_requests": "New sharing requests",
-      "new_requestsHint": "When someone in your space wants to split something",
-      "joins": "Members joining or leaving",
-      "joinsHint": "Activity on requests you're part of",
-      "matched": "Fully matched",
-      "matchedHint": "When 100% of an item is claimed",
-      "purchases": "Purchases",
-      "purchasesHint": "Someone is buying, or a purchase is confirmed",
-      "cancellations": "Cancellations & expirations",
-      "cancellationsHint": "When a request you're in closes",
-      "deadlines": "Upcoming deadlines",
-      "deadlinesHint": "One hour before an open request's deadline",
-      "messages": "Chat messages",
-      "messagesHint": "New messages in your request chats"
-    },
-    "spaceBody": "{{city}} · {{members}}. You only see and join requests from this space.",
-    "youTag": "(you)",
     "demoTitle": "Demo data",
     "demoBody": "Everything is stored in this browser. Open the app in a second tab and switch member from the avatar menu to try sharing between two people in real time.",
-    "resetDemo": "Reset sample data"
+    "resetDemo": "Reset sample data",
+    "color": "Avatar colour"
   },
   "signIn": {
-    "tagline": "Buy together with your coworking space.",
+    "tagline": "Buy together with the people around you.",
     "demoTitle": "Sign in as a member",
-    "demoBody": "Demo mode: pick a member of the space to continue.",
+    "demoBody": "Demo mode: pick a member to continue.",
     "email": "Work email",
     "emailPlaceholder": "you@company.com",
     "sendLink": "Email me a sign-in link",
     "checkEmail": "Check {{email}} for a sign-in link.",
-    "notConfigured": "Sign-in is only needed when Supabase is configured."
+    "notConfigured": "Sign-in is only needed when Supabase is configured.",
+    "toJoin": "Sign in to accept your invitation."
   },
   "notFound": {
     "title": "Page not found",
@@ -530,6 +636,276 @@
     "participantNotFound": "Participant not found.",
     "joinToChat": "Join the request to chat with its members.",
     "messageEmpty": "Message is empty.",
-    "messageTooLong": "Message is too long."
+    "messageTooLong": "Message is too long.",
+    "forbidden": "You don't have permission to do that.",
+    "notAMember": "You're not a member of this Space.",
+    "spaceNotFound": "This Space doesn't exist or you don't have access.",
+    "spaceArchived": "This Space is archived and read-only.",
+    "inviteInvalid": "That invite code doesn't exist. Check for typos.",
+    "inviteExpired": "This invite code has expired.",
+    "inviteRevoked": "This invite code was revoked.",
+    "inviteExhausted": "This invite code has been used up.",
+    "tooManyAttempts": "Too many attempts. Please wait a few minutes and try again.",
+    "ownerCantLeave": "Transfer ownership before leaving.",
+    "cantRemoveMember": "You can't remove this member.",
+    "cantChangeRole": "You can't change this member's role.",
+    "joinRequestNotFound": "That join request was already handled.",
+    "hasActivePurchases": "Finish or cancel the purchases in progress first."
+  },
+  "roles": {
+    "owner": "Owner",
+    "admin": "Admin",
+    "member": "Member"
+  },
+  "spaceTypes": {
+    "household": "Household",
+    "coworking": "Coworking",
+    "university": "University",
+    "family": "Family",
+    "neighborhood": "Neighborhood",
+    "friends": "Friends",
+    "office": "Office",
+    "community": "Community",
+    "other": "Other"
+  },
+  "spaces": {
+    "title": "Spaces",
+    "description": "Every group you share with — a flat, an office, a class, a family.",
+    "mySpaces": "My Spaces",
+    "allSpaces": "All Spaces",
+    "switch": "Switch Space",
+    "countLabel_one": "{{count}} Space",
+    "countLabel_other": "{{count}} Spaces",
+    "openCount_one": "{{count}} open request",
+    "openCount_other": "{{count}} open requests",
+    "noneYet": "You're not in any Space yet",
+    "noneYetBody": "Create one for your group or join with an invite code.",
+    "create": "Create a Space",
+    "joinWithCode": "Join with a code",
+    "manage": "Manage Spaces",
+    "discover": "Discover Spaces",
+    "discoverBody": "Open groups that chose to be listed. Private Spaces never appear here.",
+    "discoverEmpty": "No public Spaces to join right now.",
+    "startOwn": "Start your own",
+    "startOwnBody": "A Space for your flat, team or friends takes under a minute — then share the invite code.",
+    "archived": "Archived Spaces",
+    "archivedTitle": "This Space is archived",
+    "archivedBody": "It's read-only: you can look back at requests, but nothing new can be posted or joined.",
+    "noAccessTitle": "This Space isn't available",
+    "noAccessBody": "It doesn't exist or you're not a member. Ask a member for an invite code."
+  },
+  "onboarding": {
+    "hello": "Welcome, {{name}}!",
+    "title": "Share purchases with the people around you",
+    "body": "Spaces are private groups — your flat, office, class or family. Post what you're buying, others claim a share, everyone pays only for their part.",
+    "steps": {
+      "create": {
+        "title": "Create or join a Space",
+        "body": "Start one for your group, or enter an invite code you were given."
+      },
+      "invite": {
+        "title": "Invite your people",
+        "body": "Share a code like BERLIN-X7K9-M2QD. Only members see what's shared."
+      },
+      "share": {
+        "title": "Split and save",
+        "body": "Post a request, others join, costs are split automatically."
+      }
+    },
+    "archivedHint": "Your other Spaces are archived — you can still open them from Spaces."
+  },
+  "spaceDashboard": {
+    "savedHere": "You saved {{amount}} here",
+    "pending": "Waiting for purchase",
+    "youreIn": "You're in",
+    "popular": "Popular here",
+    "activity": "Recent activity",
+    "quiet": "It's quiet here — start the first request.",
+    "feed": {
+      "request_created": "{{name}} wants to share {{item}}",
+      "request_matched": "{{item}} is fully matched",
+      "request_completed": "{{item}} was bought and shared",
+      "member_joined": "{{name}} joined the Space"
+    }
+  },
+  "quickCreate": {
+    "title": "Where are you sharing?",
+    "body": "Pick the Space whose members should see this request.",
+    "last": "Last used",
+    "noSpaceTitle": "Create a Space first",
+    "noSpaceBody": "Requests are shared inside a Space. Create one or join with a code."
+  },
+  "invites": {
+    "invite": "Invite",
+    "title": "Invite people",
+    "body": "Anyone with this code can find {{space}} and join.",
+    "welcomeTitle": "{{space}} is ready 🎉",
+    "welcomeBody": "Share this code or link with the people you want to share with.",
+    "code": "Invite code",
+    "copyCode": "Copy code",
+    "copyLink": "Copy link",
+    "codeCopied": "Code copied",
+    "linkCopied": "Link copied",
+    "share": "Share invite",
+    "shareText": "Join {{space}} on ShareBite with code {{code}}",
+    "regenerate": "Generate a new code (old one stops working)",
+    "create": "Create invite code",
+    "askAdmin": "Ask an owner or admin for an invite code.",
+    "revoked": "Invite code revoked",
+    "manageTitle": "Invite codes",
+    "manageBody": "Create codes that expire or can only be used a few times. Revoke a code any time.",
+    "expires": "Expires",
+    "never": "Never",
+    "inDays_one": "In {{count}} day",
+    "inDays_other": "In {{count}} days",
+    "maxUses": "Uses",
+    "unlimited": "Unlimited",
+    "uses_one": "{{count}} use",
+    "uses_other": "{{count}} uses",
+    "usage": "Used {{uses}} / {{max}}",
+    "expiresOn": "expires {{date}}",
+    "revoke": "Revoke",
+    "none": "No invite codes yet.",
+    "status": {
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Revoked",
+      "exhausted": "Used up"
+    }
+  },
+  "members": {
+    "title": "Members",
+    "description_one": "{{count}} member of {{space}}",
+    "description_other": "{{count}} members of {{space}}",
+    "joinRequests_one": "{{count}} join request",
+    "joinRequests_other": "{{count}} join requests",
+    "askedAgo": "Asked {{time}}",
+    "approve": "Approve",
+    "reject": "Decline",
+    "approved": "{{name}} can now join in",
+    "you": "{{name}} (you)",
+    "trusted": "Trusted",
+    "stats": "{{completed}} completed · {{active}} active",
+    "joined": "joined {{date}}",
+    "actionsFor": "Actions for {{name}}",
+    "makeAdmin": "Make admin",
+    "makeMember": "Make regular member",
+    "transfer": "Transfer ownership",
+    "transferTitle": "Make {{name}} the owner?",
+    "transferBody": "You'll become an admin. Only the new owner can transfer ownership back.",
+    "remove": "Remove from Space",
+    "removeTitle": "Remove {{name}}?",
+    "removeBody": "Their open shares are released. Purchases already in progress stay visible so everyone can settle up."
+  },
+  "spaceForm": {
+    "createTitle": "Create a Space",
+    "createBody": "A private group for sharing purchases. You'll be the owner.",
+    "name": "Name",
+    "namePlaceholder": "e.g. Berlin Apartment",
+    "type": "What kind of group?",
+    "description": "Description",
+    "descriptionPlaceholder": "Who's in it, how you usually share…",
+    "look": "Look",
+    "emoji": "Emoji",
+    "color": "Colour",
+    "addCover": "Add cover image",
+    "removeCover": "Remove",
+    "language": "Default language",
+    "languageHint": "Members still use their own language.",
+    "currency": "Currency",
+    "location": "Location",
+    "locationPlaceholder": "e.g. Kreuzberg, Berlin",
+    "privacy": "Privacy & joining",
+    "visibility": "Visibility",
+    "private": "Private",
+    "privateHint": "Only people with an invite code can find it.",
+    "discoverable": "Discoverable",
+    "discoverableHint": "Listed under Discover; requests stay members-only.",
+    "joining": "Joining",
+    "joinOpen": "Join instantly",
+    "joinOpenHint": "Anyone with a valid code joins right away.",
+    "joinApproval": "Approval required",
+    "joinApprovalHint": "An owner or admin approves each new member.",
+    "create": "Create Space",
+    "created": "{{space}} created"
+  },
+  "spaceSettings": {
+    "title": "Space settings",
+    "description": "Manage {{space}}.",
+    "saved": "Space settings saved",
+    "myNotifications": "My notifications for this Space",
+    "myNotificationsBody": "Only affects you.",
+    "details": "Details",
+    "membersCantEdit": "Only owners and admins can change the Space's details.",
+    "danger": "Leave or close",
+    "leave": "Leave Space",
+    "leaveBody": "Your open shares are released. Purchases in progress stay so everyone can settle up.",
+    "leaveTitle": "Leave {{space}}?",
+    "leaveConfirm": "You'll need a new invite code to come back.",
+    "left": "You left {{space}}",
+    "ownerCantLeave": "Owners can't leave — transfer ownership on the members page first.",
+    "archive": "Archive Space",
+    "unarchive": "Restore Space",
+    "archiveBody": "Archived Spaces are read-only for everyone. You can restore them later.",
+    "archived": "Space archived",
+    "unarchived": "Space restored",
+    "delete": "Delete Space",
+    "deleteBody": "Permanently deletes the Space with all its requests, chats and invites.",
+    "deleteTitle": "Delete {{space}} permanently?",
+    "deleteConfirm": "This can't be undone. All requests, messages and invite codes are deleted for every member.",
+    "typeName": "Type “{{space}}” to confirm",
+    "deleted": "{{space}} was deleted"
+  },
+  "settings": {
+    "title": "Settings",
+    "description": "Your profile, language and notifications — the same in every Space.",
+    "languageBody": "Your own language, independent of each Space's default. Saved to your profile.",
+    "notificationsBody": "Applies to all Spaces. Fine-tune individual Spaces below.",
+    "importantOnly": "Important only",
+    "importantOnlyHint": "Only updates about purchases you're part of and your memberships.",
+    "topics": "What to hear about",
+    "topic": {
+      "new_requests": "New requests",
+      "new_requestsHint": "Someone in your Space wants to split something",
+      "joins": "People joining your requests",
+      "joinsHint": "Activity on requests you're part of",
+      "matched": "Fully matched",
+      "matchedHint": "When 100% of an item is claimed",
+      "purchases": "Purchases",
+      "purchasesHint": "Someone is buying, or a purchase is confirmed",
+      "deadlines": "Deadlines",
+      "deadlinesHint": "Shortly before a request you're in closes",
+      "messages": "Chat messages",
+      "messagesHint": "New messages in your request chats",
+      "membership": "Space membership",
+      "membershipHint": "Join requests, approvals and role changes"
+    },
+    "followed": "Followed categories",
+    "followedHint": "Only hear about new requests in these categories. None selected = all categories.",
+    "frequency": "Delivery",
+    "instant": "As they happen",
+    "digest": "Daily digest",
+    "frequencyHint": "The digest bundles new requests; updates on your own purchases always arrive right away.",
+    "digestHour": "Digest time",
+    "quietHours": "Quiet hours",
+    "quietHoursHint": "Notifications still arrive in your inbox, but without pop-ups or sounds.",
+    "from": "From",
+    "to": "To",
+    "perSpace": "Per-Space notifications",
+    "perSpaceBody": "Mute busy Spaces or only hear what matters.",
+    "levelFor": "Notification level for {{space}}",
+    "level": {
+      "all": "Everything",
+      "important": "Important only",
+      "muted": "Muted"
+    }
+  },
+  "favorites": {
+    "title": "Favourites",
+    "body_one": "{{formatted}} saved item — reuse it when you create a request.",
+    "body_other": "{{formatted}} saved items — reuse them when you create a request.",
+    "empty": "Save an item as a favourite when creating a request to reuse it later.",
+    "remove": "Remove {{item}} from favourites",
+    "saved": "Saved to favourites"
   }
 }

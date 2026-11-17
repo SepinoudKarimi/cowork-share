@@ -1,22 +1,19 @@
 {
   "app": {
     "name": "ShareBite",
-    "tagline": "با هم بخرید، کمتر هدر دهید 🌱",
-    "taglineBody": "یک نان، یک جعبه یا یک بسته‌ی بزرگ را با هم‌میزی‌هایتان تقسیم کنید.",
+    "tagline": "با هم بخرید، باقی را تقسیم کنید.",
+    "taglineBody": "یک نان، یک جعبه یا یک بسته‌ی بزرگ را با اعضای فضاهایتان تقسیم کنید.",
     "demoBadge": "حالت نمایشی · داده‌ها در همین مرورگر ذخیره می‌شوند",
     "loading": "در حال بارگذاری…"
   },
   "nav": {
     "home": "خانه",
-    "explore": "کاوش",
     "activity": "فعالیت‌های من",
     "activityShort": "فعالیت",
     "notifications": "اعلان‌ها",
     "notificationsUnread_one": "اعلان‌ها ({{count, number}} خوانده‌نشده)",
     "notificationsUnread_other": "اعلان‌ها ({{count, number}} خوانده‌نشده)",
-    "profile": "نمایه",
     "create": "ایجاد درخواست",
-    "menuProfile": "نمایه و تنظیمات",
     "actAs": "نمایشی · ورود به‌جای عضو دیگر",
     "actingAs": "اکنون به‌جای {{name, bidi}} فعالیت می‌کنید",
     "actingAsHint": "برای اینکه هم‌زمان دو عضو باشید، یک زبانه‌ی دیگر باز کنید.",
@@ -24,7 +21,20 @@
     "resetDemo": "بازنشانی داده‌های نمایشی",
     "toggleTheme": "تغییر حالت تیره",
     "back": "بازگشت",
-    "mainNav": "ناوبری اصلی"
+    "mainNav": "ناوبری اصلی",
+    "account": "حساب کاربری",
+    "breadcrumb": "مسیر صفحه",
+    "everywhere": "همه‌جا",
+    "members": "اعضا",
+    "notificationsShort": "صندوق",
+    "requests": "درخواست‌ها",
+    "settings": "تنظیمات",
+    "skipToContent": "پرش به محتوای اصلی",
+    "spaceDashboard": "نمای کلی",
+    "spaceNav": "ناوبری {{space, bidi}}",
+    "spaceSettings": "تنظیمات فضا",
+    "spaces": "فضاها",
+    "thisSpace": "این فضا"
   },
   "lang": {
     "label": "زبان",
@@ -50,7 +60,9 @@
     "members_one": "{{count, number}} عضو",
     "members_other": "{{count, number}} عضو",
     "people_one": "{{count, number}} نفر",
-    "people_other": "{{count, number}} نفر"
+    "people_other": "{{count, number}} نفر",
+    "retry": "تلاش دوباره",
+    "totalEstimated": "مجموع (تقریبی)"
   },
   "category": {
     "food": "غذا",
@@ -86,36 +98,53 @@
     "justNow": "همین الان"
   },
   "units": {
-    "defaultLabel": "واحد"
+    "defaultLabel": "واحد",
+    "g": "گرم",
+    "kg": "کیلوگرم",
+    "ml": "میلی‌لیتر",
+    "l": "لیتر",
+    "portions_one": "{{formatted}} سهم",
+    "portions_other": "{{formatted}} سهم"
   },
   "dashboard": {
     "greeting_morning": "صبح بخیر، {{name, bidi}} 👋",
     "greeting_afternoon": "عصر بخیر، {{name, bidi}} 👋",
     "greeting_evening": "شب بخیر، {{name, bidi}} 👋",
-    "heroTitle": "فقط نصف چیزی را لازم دارید؟",
-    "heroBody": "یک درخواست بسازید و آن را با هم‌کاران {{space, bidi}} تقسیم کنید. حدود ده ثانیه طول می‌کشد.",
     "quick": {
       "bread": "نان",
       "milk": "شیر",
       "coffee": "دانه‌ی قهوه",
       "fruit": "میوه",
-      "office": "لوازم اداری"
+      "office": "لوازم اداری",
+      "rice": "برنج"
     },
     "statSaved": "صرفه‌جویی شما",
     "statActive": "فعال",
     "statShared": "اقلام تقسیم‌شده",
-    "endingSoon": "به‌زودی تمام می‌شود",
-    "endingSoonSub": "آخرین فرصت برای گرفتن سهم",
-    "unitsLeft": "{{units}} مانده",
-    "yourActive": "سهم‌های فعال شما",
-    "yourActiveSub": "درخواست‌هایی که ساختید یا به آن‌ها پیوستید",
-    "allActivity": "همه‌ی فعالیت‌ها",
-    "yourShare": "سهم شما:",
     "openForSharing": "آماده‌ی اشتراک",
     "openForSharingSub": "به یک خرید بپیوندید و فقط سهم خودتان را بپردازید",
     "exploreAll": "دیدن همه",
     "emptyTitle": "فعلاً چیزی برای پیوستن نیست",
-    "emptyBody": "اولین نفر باشید! چیزی را که می‌خواهید تقسیم کنید ثبت کنید تا هم‌کارانتان باخبر شوند."
+    "emptyBody": "اولین نفر باشید! چیزی را که می‌خواهید تقسیم کنید ثبت کنید تا اعضای دیگر باخبر شوند.",
+    "globalTitle": "هر چه تقسیم می‌کنید",
+    "globalBody_one": "در {{count, number}} فضای شما.",
+    "globalBody_other": "در {{count, number}} فضای شما.",
+    "attentionTitle": "منتظر شماست",
+    "attentionSub": "کارهایی که فقط شما می‌توانید جلو ببرید",
+    "attention": {
+      "decideBuyer": "مشخص کنید چه کسی {{item, bidi}} را می‌خرد",
+      "confirmPurchase": "خرید {{item, bidi}} را تأیید کنید",
+      "payBack": "بابت {{item, bidi}} مبلغ {{amount}} را بپردازید",
+      "endingSoon": "{{item, bidi}} تا {{time}} دیگر تمام می‌شود",
+      "joinRequests_one": "{{count, number}} نفر می‌خواهد بپیوندد",
+      "joinRequests_other": "{{count, number}} نفر می‌خواهند بپیوندند"
+    },
+    "acrossSpaces": "از همه‌ی فضاهای شما، نزدیک‌ترین مهلت اول",
+    "nothingOpen": "فعلاً چیزی برای پیوستن نیست.",
+    "upcoming": "مهلت‌های پیش رو",
+    "noDeadlines": "مهلت نزدیکی ندارید.",
+    "recent": "تازه‌ترین رویدادها",
+    "seeAll": "دیدن همه"
   },
   "card": {
     "open": "باز کردن {{item, bidi}}",
@@ -125,11 +154,12 @@
     "left": "{{units}} مانده · {{cost}}",
     "sharing_one": "{{count, number}} نفر شریک",
     "sharing_other": "{{count, number}} نفر شریک",
-    "you": "شما: {{units}}"
+    "you": "شما: {{units}}",
+    "joinItem": "پیوستن به {{item, bidi}}"
   },
   "explore": {
-    "title": "کاوش",
-    "description": "چیزی برای تقسیم با هم‌کارانتان پیدا کنید.",
+    "title": "درخواست‌ها",
+    "description": "هر چه در {{space, bidi}} تقسیم می‌شود.",
     "searchPlaceholder": "جست‌وجوی نان، قهوه، باتری…",
     "searchLabel": "جست‌وجوی درخواست‌ها",
     "clearSearch": "پاک کردن جست‌وجو",
@@ -143,7 +173,7 @@
     "endsToday": "امروز تمام می‌شود",
     "next24h": "۲۴ ساعت آینده",
     "thisWeek": "این هفته",
-    "maxPrice": "حداکثر قیمت کل ($)",
+    "maxPrice": "حداکثر قیمت ({{symbol}})",
     "noLimit": "بدون محدودیت",
     "minAvailable": "سهم موجود ≥ {{pct}}",
     "sortBy": "مرتب‌سازی",
@@ -159,7 +189,7 @@
   },
   "create": {
     "title": "ایجاد درخواست اشتراک",
-    "description": "به هم‌کارانتان بگویید چه می‌خرید و چقدر از آن لازم دارید.",
+    "description": "بگویید چه می‌خرید و چقدر از آن لازم دارید.",
     "quickStart": "شروع سریع:",
     "templates": {
       "bread": "نان خمیرترش",
@@ -169,9 +199,9 @@
       "coffee": "دانه‌ی قهوه، ۱ کیلو",
       "fruit": "یک هندوانه‌ی کامل",
       "office": "بسته‌ی بزرگ یادداشت چسبی",
-      "officeUnit": "دسته"
+      "officeUnit": "دسته",
+      "rice": "برنج باسماتی، ۵ کیلو"
     },
-    "item": "کالا",
     "photo": "عکس",
     "removePhoto": "حذف عکس",
     "name": "نام کالا",
@@ -180,16 +210,12 @@
     "category": "دسته‌بندی",
     "price": "قیمت تقریبی کل",
     "split": "چطور تقسیم شود؟",
-    "byPercent": "بر اساس درصد",
-    "byQuantity": "بر اساس تعداد",
-    "totalQuantity": "تعداد کل",
     "unit": "واحد",
     "unitPlaceholder": "تخم‌مرغ، پاکت، دسته…",
     "defaultUnit": "عدد",
     "iWant": "سهم من",
     "youPay": "پرداخت شما (تقریبی)",
     "availableForOthers": "موجود برای دیگران",
-    "whenWhere": "زمان و مکان",
     "deadline": "مهلت خرید",
     "deadlines": {
       "in1h": "یک ساعت دیگر",
@@ -207,16 +233,46 @@
     "thisItem": "این کالا",
     "youShare": "شما · {{units}}",
     "openUnits": "{{units}} آزاد",
-    "coworkersSee": "هم‌کاران این را می‌بینند",
+    "coworkersSee": "اعضا خواهند دید",
     "deadlineLine": "مهلت: {{date}}",
     "submit_one": "ثبت و اطلاع به {{count, number}} عضو",
     "submit_other": "ثبت و اطلاع به {{count, number}} عضو",
     "cancelHint": "تا پیش از خرید هر وقت بخواهید می‌توانید لغو کنید.",
     "posted": "درخواست ثبت شد!",
-    "postedBody_one": "به {{count, number}} عضو فضای کاری شما اطلاع داده شد.",
-    "postedBody_other": "به {{count, number}} عضو فضای کاری شما اطلاع داده شد.",
+    "postedBody_one": "به {{count, number}} عضو در {{space, bidi}} اطلاع داده شد.",
+    "postedBody_other": "به {{count, number}} عضو در {{space, bidi}} اطلاع داده شد.",
     "fixFields": "لطفاً فیلدهای مشخص‌شده را اصلاح کنید.",
-    "imageError": "خواندن این تصویر ممکن نشد."
+    "imageError": "خواندن این تصویر ممکن نشد.",
+    "whichSpace": "تقسیم در",
+    "notifiesSpace_one": "به {{count, number}} عضو دیگر اطلاع داده می‌شود",
+    "notifiesSpace_other": "به {{count, number}} عضو دیگر اطلاع داده می‌شود",
+    "matchTitle": "کسی همین را تقسیم می‌کند",
+    "matchBody": "{{name, bidi}} هنوز {{units}} دارد · حدود {{cost}}",
+    "matchJoin": "به جایش بپیوندید",
+    "matchDismiss": "یکی نیست",
+    "moreDetails": "عکس، توضیح، فروشگاه و یادداشت",
+    "descriptionLabel": "توضیح",
+    "saveFavorite": "برای دفعه‌ی بعد به علاقه‌مندی‌ها اضافه شود",
+    "modes": {
+      "percent": "درصد",
+      "quantity": "تعداد",
+      "weight": "وزن",
+      "volume": "حجم",
+      "equal": "مساوی"
+    },
+    "modeHints": {
+      "percent": "تقسیم بر اساس درصد — مناسب نان یا کیک.",
+      "quantity": "تقسیم اقلام شمارشی — تخم‌مرغ، پاکت، دسته.",
+      "weight": "تقسیم بر اساس وزن — برنج، قهوه، آرد. مقدار کل را به گرم یا کیلوگرم وارد کنید.",
+      "volume": "تقسیم بر اساس حجم — روغن، مایع شوینده، آبمیوه. مقدار کل را به میلی‌لیتر یا لیتر وارد کنید.",
+      "equal": "همه به یک اندازه می‌پردازند — تعداد سهم‌ها را انتخاب کنید."
+    },
+    "totalLabel": {
+      "quantity": "تعداد کل",
+      "weight": "وزن کل",
+      "volume": "حجم کل",
+      "equal": "تعداد سهم‌ها"
+    }
   },
   "validation": {
     "nameRequired": "چه چیزی می‌خرید؟",
@@ -224,9 +280,17 @@
     "priceRequired": "قیمت تقریبی کل را وارد کنید.",
     "priceInvalid": "یک مبلغ معتبر وارد کنید، مثلاً 6.50.",
     "deadlineFuture": "زمانی در آینده انتخاب کنید.",
-    "unitsMin": "دست‌کم ۲ واحد تا قابل تقسیم باشد.",
-    "unitsMax": "حداکثر {{max}} واحد.",
-    "creatorShare": "بخشی از کالا را برای دیگران باقی بگذارید."
+    "unitsMin": "دست‌کم ۲ تا قابل تقسیم باشد.",
+    "unitsMax": "حداکثر {{max, number}}.",
+    "creatorShare": "بخشی از کالا را برای دیگران باقی بگذارید.",
+    "peopleMin": "دست‌کم ۲ سهم تا قابل تقسیم باشد.",
+    "spaceNameMin": "برای فضایتان نامی بنویسید.",
+    "spaceNameMax": "نام باید کمتر از {{max, number}} نویسه باشد.",
+    "descriptionMax": "توضیح باید کمتر از {{max, number}} نویسه باشد.",
+    "locationMax": "مکان را کوتاه‌تر بنویسید.",
+    "currencyInvalid": "یک واحد پول پشتیبانی‌شده انتخاب کنید.",
+    "imageInvalid": "این تصویر قابل استفاده نیست.",
+    "imageTooLarge": "این تصویر بیش از حد بزرگ است."
   },
   "join": {
     "title": "پیوستن به {{item, bidi}}",
@@ -250,12 +314,37 @@
     "doneBody": "شما {{units}} از {{item, bidi}} را با حدود {{cost}} رزرو کردید.",
     "doneMatched": "کالا اکنون کامل شده است — خرید را در گفت‌وگو هماهنگ کنید.",
     "doneNotified": "به {{name, bidi}} اطلاع داده شد.",
-    "openChat": "باز کردن درخواست و گفت‌وگو"
+    "openChat": "باز کردن درخواست و گفت‌وگو",
+    "description": "کد دعوتی را که گرفته‌اید وارد کنید تا ببینید متعلق به کدام فضاست.",
+    "codeLabel": "کد دعوت",
+    "codeHint": "شبیه BERLIN-X7K9-M2QD است. می‌توانید کل پیوند دعوت را هم بچسبانید.",
+    "continue": "ادامه",
+    "noCode": "کد ندارید؟",
+    "alreadyMember": "شما از قبل عضو این فضا هستید.",
+    "pending": "در انتظار",
+    "pendingBody": "درخواست شما منتظر تأیید یک مدیر است.",
+    "approvalHint": "مدیران اعضای تازه را تأیید می‌کنند. به شما اطلاع داده می‌شود.",
+    "openHint": "بلافاصله عضو می‌شوید و درخواست‌ها را می‌بینید.",
+    "otherCode": "کد دیگری وارد کنید",
+    "openSpace": "باز کردن فضا",
+    "askToJoin": "درخواست عضویت",
+    "joinNow": "پیوستن",
+    "joinSpace": "پیوستن به {{space, bidi}}",
+    "needsApproval": "نیاز به تأیید",
+    "openToJoin": "عضویت آزاد",
+    "requestSent": "درخواست به {{space, bidi}} فرستاده شد",
+    "welcome": "به {{space, bidi}} خوش آمدید!",
+    "status": {
+      "expired": "این کد دعوت منقضی شده است. کد تازه‌ای بخواهید.",
+      "revoked": "این کد دعوت باطل شده است. کد تازه‌ای بخواهید.",
+      "exhausted": "ظرفیت این کد دعوت تمام شده است. کد تازه‌ای بخواهید."
+    },
+    "pageTitle": "پیوستن به فضا"
   },
   "details": {
     "notFoundTitle": "درخواست پیدا نشد",
     "notFoundBody": "ممکن است حذف شده باشد یا متعلق به فضای کاری دیگری باشد.",
-    "browse": "مرور درخواست‌ها",
+    "browse": "دیدن درخواست‌ها",
     "postedBy": "ثبت‌شده توسط {{name, bidi}} · {{time}}",
     "actualPrice": "قیمت واقعی",
     "estimatedPrice": "قیمت تقریبی",
@@ -280,7 +369,10 @@
     "payBuyer": "پرداخت به {{name, bidi}}",
     "joinFrom": "پیوستن از",
     "perUnit": "برای هر {{unit}} · تا {{units}}",
-    "perPercent": "۱٪"
+    "perPercent": "۱٪",
+    "repeat": "خرید دوباره",
+    "repeatItem": "خرید دوباره‌ی {{item, bidi}}",
+    "saveFavorite": "افزودن به علاقه‌مندی‌ها"
   },
   "actions": {
     "joinSharing": "پیوستن به اشتراک",
@@ -341,7 +433,7 @@
   },
   "activity": {
     "title": "فعالیت‌های اشتراکی من",
-    "description": "هر چیزی که ساختید، به آن پیوستید یا تقسیم کردید.",
+    "description": "هر چه ساختید، به آن پیوستید و تقسیم کردید — در همه‌ی فضاها.",
     "totalSaved": "کل صرفه‌جویی",
     "pendingSavings": "+{{amount}} در انتظار",
     "vsAlone": "نسبت به خرید تنها",
@@ -372,11 +464,12 @@
       "historyTitle": "هنوز تاریخچه‌ای نیست",
       "historyBody": "درخواست‌های انجام‌شده، لغوشده و منقضی‌شده اینجا نگه داشته می‌شوند."
     },
-    "exploreRequests": "کاوش درخواست‌ها",
+    "exploreRequests": "چیزی برای پیوستن پیدا کنید",
     "createdByYou": "· ساخته‌ی شما",
     "deadlineOn": "مهلت {{date}}",
     "updated": "به‌روزشده {{time}}",
-    "paymentPending": "· پرداخت در انتظار"
+    "paymentPending": "· پرداخت در انتظار",
+    "filterSpace": "فیلتر بر اساس فضا"
   },
   "notifications": {
     "title": "اعلان‌ها",
@@ -392,11 +485,11 @@
     "earlier": "قبل‌تر",
     "emptyTitle": "هنوز اعلانی نیست",
     "emptyUnreadTitle": "اعلان خوانده‌نشده‌ای نیست",
-    "emptyBody": "درخواست‌های جدید، پیوستن افراد به درخواست‌های شما، خریدها و مهلت‌ها را اینجا خواهید دید.",
+    "emptyBody": "درخواست‌های تازه، پیوستن‌ها، خریدها و مهلت‌های فضاهای شما اینجا نمایش داده می‌شوند.",
     "view": "مشاهده",
     "types": {
       "new_request": {
-        "title": "درخواست اشتراک جدید",
+        "title": "درخواست تازه: {{item, bidi}}",
         "body": "{{actor, bidi}} می‌خواهد {{item, bidi}} بخرد و برای {{units}} باقی‌مانده شریک می‌خواهد. بپیوندید و فقط {{cost}} بپردازید!"
       },
       "joined": {
@@ -440,12 +533,43 @@
       "message": {
         "title": "{{actor, bidi}} · {{item, bidi}}",
         "body": "{{text, bidi}}"
+      },
+      "member_joined": {
+        "title": "{{actor, bidi}} به {{space, bidi}} پیوست",
+        "body": "سلام کنید — حالا می‌تواند درخواست‌ها را ببیند و به آن‌ها بپیوندد."
+      },
+      "join_request": {
+        "title": "{{actor, bidi}} می‌خواهد به {{space, bidi}} بپیوندد",
+        "body": "درخواست را در صفحه‌ی اعضا تأیید یا رد کنید."
+      },
+      "join_approved": {
+        "title": "پذیرفته شدید! به {{space, bidi}} خوش آمدید",
+        "body": "درخواست پیوستن شما تأیید شد."
+      },
+      "join_rejected": {
+        "title": "درخواست پیوستن رد شد",
+        "body": "درخواست شما برای {{space, bidi}} تأیید نشد."
+      },
+      "role_changed": {
+        "title": "نقش شما تغییر کرد",
+        "body": "اکنون در {{space, bidi}} {{role}} هستید."
+      },
+      "member_removed": {
+        "title": "از {{space, bidi}} حذف شدید",
+        "body": "دیگر به این فضا دسترسی ندارید."
+      },
+      "digest": {
+        "title": "خلاصه‌ی روزانه‌ی شما",
+        "body_one": "{{formatted}} درخواست تازه در {{space, bidi}}.",
+        "body_other": "{{formatted}} درخواست تازه در {{space, bidi}}."
       }
-    }
+    },
+    "important": "مهم",
+    "show": "نمایش",
+    "preferences": "تنظیمات",
+    "quietDelivered": "در ساعات سکوت رسید"
   },
   "profile": {
-    "title": "نمایه",
-    "description": "هم‌کاران شما را چطور می‌بینند و از چه چیزهایی باخبر می‌شوید.",
     "personal": "اطلاعات شخصی",
     "avatarColor": "رنگ آواتار {{color}}",
     "fullName": "نام کامل",
@@ -455,9 +579,7 @@
     "aboutPlaceholder": "میز ۱۴ کنار پنجره، معمولاً از ساعت ۹.",
     "saved": "نمایه ذخیره شد",
     "language": "زبان",
-    "languageBody": "زبان کل برنامه را انتخاب کنید. در نمایه‌ی شما ذخیره می‌شود.",
     "notifications": "اعلان‌ها",
-    "notificationsBody": "انتخاب کنید چه چیزهایی در مرکز اعلان‌ها نمایش داده شود.",
     "desktop": "اعلان‌های دسکتاپ",
     "desktopUnsupported": "در این مرورگر پشتیبانی نمی‌شود.",
     "desktopDenied": "در تنظیمات مرورگر مسدود شده است.",
@@ -465,37 +587,21 @@
     "desktopBlockedToast": "اعلان‌های مرورگر مسدود است. آن‌ها را در تنظیمات سایت مرورگرتان مجاز کنید.",
     "desktopOnToast": "اعلان‌های دسکتاپ روشن شد",
     "desktopOnBody": "وقتی ShareBite در یک زبانه‌ی پس‌زمینه باز است، اعلان دریافت می‌کنید.",
-    "prefs": {
-      "new_requests": "درخواست‌های اشتراک جدید",
-      "new_requestsHint": "وقتی کسی در فضای کاری شما می‌خواهد چیزی را تقسیم کند",
-      "joins": "پیوستن یا ترک اعضا",
-      "joinsHint": "فعالیت در درخواست‌هایی که در آن‌ها هستید",
-      "matched": "کامل شدن",
-      "matchedHint": "وقتی ۱۰۰٪ یک کالا رزرو شود",
-      "purchases": "خریدها",
-      "purchasesHint": "کسی در حال خرید است یا خریدی تأیید شد",
-      "cancellations": "لغو و انقضا",
-      "cancellationsHint": "وقتی درخواستی که در آن هستید بسته شود",
-      "deadlines": "مهلت‌های نزدیک",
-      "deadlinesHint": "یک ساعت پیش از مهلت یک درخواست باز",
-      "messages": "پیام‌های گفت‌وگو",
-      "messagesHint": "پیام‌های جدید در گفت‌وگوهای درخواست‌های شما"
-    },
-    "spaceBody": "{{city, bidi}} · {{members}}. شما فقط درخواست‌های این فضای کاری را می‌بینید و به آن‌ها می‌پیوندید.",
-    "youTag": "(شما)",
     "demoTitle": "داده‌های نمایشی",
     "demoBody": "همه‌چیز در همین مرورگر ذخیره می‌شود. برنامه را در زبانه‌ی دوم باز کنید و از منوی آواتار عضو را عوض کنید تا اشتراک بین دو نفر را به‌صورت زنده امتحان کنید.",
-    "resetDemo": "بازنشانی داده‌های نمونه"
+    "resetDemo": "بازنشانی داده‌های نمونه",
+    "color": "رنگ نمایه"
   },
   "signIn": {
-    "tagline": "با فضای کاری اشتراکی‌تان با هم خرید کنید.",
+    "tagline": "با اطرافیانتان با هم خرید کنید.",
     "demoTitle": "ورود به‌عنوان یک عضو",
-    "demoBody": "حالت نمایشی: برای ادامه یکی از اعضای فضای کاری را انتخاب کنید.",
+    "demoBody": "حالت نمایشی: برای ادامه یک عضو را انتخاب کنید.",
     "email": "ایمیل کاری",
     "emailPlaceholder": "you@company.com",
     "sendLink": "پیوند ورود را برایم ایمیل کن",
     "checkEmail": "صندوق {{email, bidi}} را برای پیوند ورود بررسی کنید.",
-    "notConfigured": "ورود فقط وقتی لازم است که Supabase پیکربندی شده باشد."
+    "notConfigured": "ورود فقط وقتی لازم است که Supabase پیکربندی شده باشد.",
+    "toJoin": "برای پذیرفتن دعوت وارد شوید."
   },
   "notFound": {
     "title": "صفحه پیدا نشد",
@@ -530,6 +636,276 @@
     "participantNotFound": "شریک پیدا نشد.",
     "joinToChat": "برای گفت‌وگو با اعضا به درخواست بپیوندید.",
     "messageEmpty": "پیام خالی است.",
-    "messageTooLong": "پیام بیش از حد طولانی است."
+    "messageTooLong": "پیام بیش از حد طولانی است.",
+    "forbidden": "اجازه‌ی انجام این کار را ندارید.",
+    "notAMember": "عضو این فضا نیستید.",
+    "spaceNotFound": "این فضا وجود ندارد یا به آن دسترسی ندارید.",
+    "spaceArchived": "این فضا بایگانی شده و فقط‌خواندنی است.",
+    "inviteInvalid": "چنین کد دعوتی وجود ندارد. غلط تایپی را بررسی کنید.",
+    "inviteExpired": "این کد دعوت منقضی شده است.",
+    "inviteRevoked": "این کد دعوت باطل شده است.",
+    "inviteExhausted": "ظرفیت این کد دعوت تمام شده است.",
+    "tooManyAttempts": "تلاش‌ها بیش از حد بود. چند دقیقه صبر کنید و دوباره امتحان کنید.",
+    "ownerCantLeave": "پیش از ترک فضا مالکیت را منتقل کنید.",
+    "cantRemoveMember": "نمی‌توانید این عضو را حذف کنید.",
+    "cantChangeRole": "نمی‌توانید نقش این عضو را تغییر دهید.",
+    "joinRequestNotFound": "این درخواست عضویت قبلاً بررسی شده است.",
+    "hasActivePurchases": "ابتدا خریدهای در جریان را تمام یا لغو کنید."
+  },
+  "roles": {
+    "owner": "مالک",
+    "admin": "مدیر",
+    "member": "عضو"
+  },
+  "spaceTypes": {
+    "household": "خانه",
+    "coworking": "فضای کار اشتراکی",
+    "university": "دانشگاه",
+    "family": "خانواده",
+    "neighborhood": "محله",
+    "friends": "دوستان",
+    "office": "اداره",
+    "community": "انجمن",
+    "other": "سایر"
+  },
+  "spaces": {
+    "title": "فضاها",
+    "description": "هر گروهی که با آن تقسیم می‌کنید — خانه، اداره، کلاس یا خانواده.",
+    "mySpaces": "فضاهای من",
+    "allSpaces": "همه‌ی فضاها",
+    "switch": "تغییر فضا",
+    "countLabel_one": "{{count, number}} فضا",
+    "countLabel_other": "{{count, number}} فضا",
+    "openCount_one": "{{count, number}} درخواست باز",
+    "openCount_other": "{{count, number}} درخواست باز",
+    "noneYet": "هنوز عضو هیچ فضایی نیستید",
+    "noneYetBody": "برای گروهتان یک فضا بسازید یا با کد دعوت عضو شوید.",
+    "create": "ساخت فضا",
+    "joinWithCode": "پیوستن با کد",
+    "manage": "مدیریت فضاها",
+    "discover": "کشف فضاها",
+    "discoverBody": "گروه‌های بازی که خواسته‌اند فهرست شوند. فضاهای خصوصی هرگز اینجا نمایش داده نمی‌شوند.",
+    "discoverEmpty": "فعلاً فضای عمومی برای پیوستن وجود ندارد.",
+    "startOwn": "فضای خودتان را بسازید",
+    "startOwnBody": "ساختن فضا برای خانه، تیم یا دوستان کمتر از یک دقیقه طول می‌کشد — بعد کد دعوت را بفرستید.",
+    "archived": "فضاهای بایگانی‌شده",
+    "archivedTitle": "این فضا بایگانی شده است",
+    "archivedBody": "فقط‌خواندنی است: می‌توانید درخواست‌ها را ببینید، اما چیز تازه‌ای نمی‌شود ثبت کرد یا به آن پیوست.",
+    "noAccessTitle": "این فضا در دسترس نیست",
+    "noAccessBody": "وجود ندارد یا عضو آن نیستید. از یکی از اعضا کد دعوت بخواهید."
+  },
+  "onboarding": {
+    "hello": "خوش آمدید، {{name, bidi}}!",
+    "title": "خریدها را با اطرافیانتان تقسیم کنید",
+    "body": "فضاها گروه‌های خصوصی‌اند — خانه، اداره، کلاس یا خانواده‌تان. بنویسید چه می‌خرید، دیگران سهمی برمی‌دارند و هر کس فقط سهم خودش را می‌پردازد.",
+    "steps": {
+      "create": {
+        "title": "فضایی بسازید یا بپیوندید",
+        "body": "برای گروهتان فضا بسازید یا کد دعوتی را که گرفته‌اید وارد کنید."
+      },
+      "invite": {
+        "title": "دیگران را دعوت کنید",
+        "body": "کدی مثل BERLIN-X7K9-M2QD را بفرستید. فقط اعضا می‌بینند چه چیزی تقسیم می‌شود."
+      },
+      "share": {
+        "title": "تقسیم کنید و صرفه‌جویی کنید",
+        "body": "درخواست بگذارید، دیگران می‌پیوندند و هزینه خودکار تقسیم می‌شود."
+      }
+    },
+    "archivedHint": "فضاهای دیگرتان بایگانی شده‌اند — هنوز می‌توانید از بخش فضاها بازشان کنید."
+  },
+  "spaceDashboard": {
+    "savedHere": "صرفه‌جویی شما اینجا: {{amount}}",
+    "pending": "در انتظار خرید",
+    "youreIn": "شما هم هستید",
+    "popular": "محبوب اینجا",
+    "activity": "فعالیت اخیر",
+    "quiet": "اینجا هنوز خلوت است — اولین درخواست را بگذارید.",
+    "feed": {
+      "request_created": "{{name, bidi}} می‌خواهد {{item, bidi}} را تقسیم کند",
+      "request_matched": "سهم‌های {{item, bidi}} کامل شد",
+      "request_completed": "{{item, bidi}} خریده و تقسیم شد",
+      "member_joined": "{{name, bidi}} به فضا پیوست"
+    }
+  },
+  "quickCreate": {
+    "title": "کجا تقسیم می‌کنید؟",
+    "body": "فضایی را انتخاب کنید که اعضایش باید این درخواست را ببینند.",
+    "last": "آخرین استفاده",
+    "noSpaceTitle": "اول یک فضا بسازید",
+    "noSpaceBody": "درخواست‌ها درون یک فضا تقسیم می‌شوند. فضایی بسازید یا با کد بپیوندید."
+  },
+  "invites": {
+    "invite": "دعوت",
+    "title": "دعوت دیگران",
+    "body": "هر کس این کد را داشته باشد می‌تواند {{space, bidi}} را پیدا کند و بپیوندد.",
+    "welcomeTitle": "{{space, bidi}} آماده است 🎉",
+    "welcomeBody": "این کد یا پیوند را برای کسانی بفرستید که می‌خواهید با آن‌ها تقسیم کنید.",
+    "code": "کد دعوت",
+    "copyCode": "کپی کد",
+    "copyLink": "کپی پیوند",
+    "codeCopied": "کد کپی شد",
+    "linkCopied": "پیوند کپی شد",
+    "share": "اشتراک‌گذاری دعوت",
+    "shareText": "با کد {{code}} به {{space}} در ShareBite بپیوندید",
+    "regenerate": "ساخت کد تازه (کد قبلی باطل می‌شود)",
+    "create": "ساخت کد دعوت",
+    "askAdmin": "از مالک یا مدیر فضا کد دعوت بخواهید.",
+    "revoked": "کد دعوت باطل شد",
+    "manageTitle": "کدهای دعوت",
+    "manageBody": "کدهایی بسازید که منقضی می‌شوند یا فقط چند بار قابل استفاده‌اند. هر زمان می‌توانید کدی را باطل کنید.",
+    "expires": "انقضا",
+    "never": "هرگز",
+    "inDays_one": "{{count, number}} روز دیگر",
+    "inDays_other": "{{count, number}} روز دیگر",
+    "maxUses": "تعداد استفاده",
+    "unlimited": "نامحدود",
+    "uses_one": "{{count, number}} بار",
+    "uses_other": "{{count, number}} بار",
+    "usage": "استفاده‌شده {{uses}} از {{max}}",
+    "expiresOn": "انقضا {{date}}",
+    "revoke": "ابطال",
+    "none": "هنوز کد دعوتی ندارید.",
+    "status": {
+      "active": "فعال",
+      "expired": "منقضی",
+      "revoked": "باطل‌شده",
+      "exhausted": "تمام‌شده"
+    }
+  },
+  "members": {
+    "title": "اعضا",
+    "description_one": "{{count, number}} عضو در {{space, bidi}}",
+    "description_other": "{{count, number}} عضو در {{space, bidi}}",
+    "joinRequests_one": "{{count, number}} درخواست عضویت",
+    "joinRequests_other": "{{count, number}} درخواست عضویت",
+    "askedAgo": "درخواست {{time}}",
+    "approve": "تأیید",
+    "reject": "رد",
+    "approved": "{{name, bidi}} اکنون عضو است",
+    "you": "{{name, bidi}} (شما)",
+    "trusted": "قابل اعتماد",
+    "stats": "{{completed}} تکمیل‌شده · {{active}} فعال",
+    "joined": "عضویت از {{date}}",
+    "actionsFor": "گزینه‌های {{name, bidi}}",
+    "makeAdmin": "مدیر کردن",
+    "makeMember": "عضو عادی کردن",
+    "transfer": "انتقال مالکیت",
+    "transferTitle": "{{name, bidi}} مالک شود؟",
+    "transferBody": "شما مدیر می‌شوید. فقط مالک جدید می‌تواند مالکیت را برگرداند.",
+    "remove": "حذف از فضا",
+    "removeTitle": "{{name, bidi}} حذف شود؟",
+    "removeBody": "سهم‌های باز او آزاد می‌شوند. خریدهای در جریان قابل مشاهده می‌مانند تا همه بتوانند تسویه کنند."
+  },
+  "spaceForm": {
+    "createTitle": "ساخت فضا",
+    "createBody": "یک گروه خصوصی برای تقسیم خریدها. شما مالک آن خواهید بود.",
+    "name": "نام",
+    "namePlaceholder": "مثلاً آپارتمان برلین",
+    "type": "چه نوع گروهی؟",
+    "description": "توضیح",
+    "descriptionPlaceholder": "چه کسانی عضوند، معمولاً چطور تقسیم می‌کنید…",
+    "look": "ظاهر",
+    "emoji": "ایموجی",
+    "color": "رنگ",
+    "addCover": "افزودن تصویر جلد",
+    "removeCover": "حذف",
+    "language": "زبان پیش‌فرض",
+    "languageHint": "اعضا همچنان از زبان خودشان استفاده می‌کنند.",
+    "currency": "واحد پول",
+    "location": "مکان",
+    "locationPlaceholder": "مثلاً کرویتسبرگ، برلین",
+    "privacy": "حریم خصوصی و عضویت",
+    "visibility": "نمایش",
+    "private": "خصوصی",
+    "privateHint": "فقط با کد دعوت پیدا می‌شود.",
+    "discoverable": "قابل کشف",
+    "discoverableHint": "در بخش کشف فهرست می‌شود؛ درخواست‌ها فقط برای اعضاست.",
+    "joining": "عضویت",
+    "joinOpen": "عضویت فوری",
+    "joinOpenHint": "هر کس کد معتبر داشته باشد بلافاصله عضو می‌شود.",
+    "joinApproval": "نیاز به تأیید",
+    "joinApprovalHint": "مالک یا مدیر هر عضو تازه را تأیید می‌کند.",
+    "create": "ساخت فضا",
+    "created": "{{space, bidi}} ساخته شد"
+  },
+  "spaceSettings": {
+    "title": "تنظیمات فضا",
+    "description": "مدیریت {{space, bidi}}.",
+    "saved": "تنظیمات فضا ذخیره شد",
+    "myNotifications": "اعلان‌های من در این فضا",
+    "myNotificationsBody": "فقط روی شما اثر دارد.",
+    "details": "جزئیات",
+    "membersCantEdit": "فقط مالک و مدیران می‌توانند جزئیات فضا را تغییر دهند.",
+    "danger": "ترک یا بستن",
+    "leave": "ترک فضا",
+    "leaveBody": "سهم‌های باز شما آزاد می‌شوند. خریدهای در جریان می‌مانند تا همه بتوانند تسویه کنند.",
+    "leaveTitle": "{{space, bidi}} را ترک می‌کنید؟",
+    "leaveConfirm": "برای بازگشت به کد دعوت تازه نیاز دارید.",
+    "left": "{{space, bidi}} را ترک کردید",
+    "ownerCantLeave": "مالک نمی‌تواند فضا را ترک کند — ابتدا در صفحه‌ی اعضا مالکیت را منتقل کنید.",
+    "archive": "بایگانی فضا",
+    "unarchive": "بازگردانی فضا",
+    "archiveBody": "فضاهای بایگانی‌شده برای همه فقط‌خواندنی‌اند. بعداً می‌توانید آن را بازگردانید.",
+    "archived": "فضا بایگانی شد",
+    "unarchived": "فضا بازگردانی شد",
+    "delete": "حذف فضا",
+    "deleteBody": "فضا را با همه‌ی درخواست‌ها، گفتگوها و دعوت‌ها برای همیشه حذف می‌کند.",
+    "deleteTitle": "{{space, bidi}} برای همیشه حذف شود؟",
+    "deleteConfirm": "این کار برگشت‌پذیر نیست. همه‌ی درخواست‌ها، پیام‌ها و کدهای دعوت برای همه‌ی اعضا حذف می‌شوند.",
+    "typeName": "برای تأیید «{{space}}» را بنویسید",
+    "deleted": "{{space, bidi}} حذف شد"
+  },
+  "settings": {
+    "title": "تنظیمات",
+    "description": "نمایه، زبان و اعلان‌های شما — در همه‌ی فضاها یکسان.",
+    "languageBody": "زبان خودتان، مستقل از زبان پیش‌فرض هر فضا. در نمایه‌تان ذخیره می‌شود.",
+    "notificationsBody": "برای همه‌ی فضاها اعمال می‌شود. هر فضا را جداگانه در پایین تنظیم کنید.",
+    "importantOnly": "فقط موارد مهم",
+    "importantOnlyHint": "فقط به‌روزرسانی‌های خریدهایی که در آن‌ها هستید و عضویت‌هایتان.",
+    "topics": "درباره‌ی چه چیزی باخبر شوید",
+    "topic": {
+      "new_requests": "درخواست‌های تازه",
+      "new_requestsHint": "کسی در فضای شما می‌خواهد چیزی را تقسیم کند",
+      "joins": "پیوستن به درخواست‌های شما",
+      "joinsHint": "فعالیت در درخواست‌هایی که در آن‌ها هستید",
+      "matched": "تکمیل سهم‌ها",
+      "matchedHint": "وقتی ۱۰۰٪ یک کالا برداشته شد",
+      "purchases": "خریدها",
+      "purchasesHint": "کسی در حال خرید است یا خریدی تأیید شد",
+      "deadlines": "مهلت‌ها",
+      "deadlinesHint": "کمی پیش از بسته شدن درخواستی که در آن هستید",
+      "messages": "پیام‌های گفتگو",
+      "messagesHint": "پیام‌های تازه در گفتگوی درخواست‌ها",
+      "membership": "عضویت در فضا",
+      "membershipHint": "درخواست‌های عضویت، تأییدها و تغییر نقش"
+    },
+    "followed": "دسته‌بندی‌های دنبال‌شده",
+    "followedHint": "فقط از درخواست‌های تازه در این دسته‌ها باخبر شوید. بدون انتخاب = همه‌ی دسته‌ها.",
+    "frequency": "زمان ارسال",
+    "instant": "بلافاصله",
+    "digest": "خلاصه‌ی روزانه",
+    "frequencyHint": "خلاصه درخواست‌های تازه را یکجا می‌فرستد؛ به‌روزرسانی خریدهای خودتان همیشه فوری می‌رسد.",
+    "digestHour": "ساعت خلاصه",
+    "quietHours": "ساعات سکوت",
+    "quietHoursHint": "اعلان‌ها همچنان به صندوق می‌رسند، اما بدون پنجره‌ی بازشو یا صدا.",
+    "from": "از",
+    "to": "تا",
+    "perSpace": "اعلان‌های هر فضا",
+    "perSpaceBody": "فضاهای شلوغ را بی‌صدا کنید یا فقط موارد مهم را دریافت کنید.",
+    "levelFor": "سطح اعلان برای {{space, bidi}}",
+    "level": {
+      "all": "همه",
+      "important": "فقط مهم",
+      "muted": "بی‌صدا"
+    }
+  },
+  "favorites": {
+    "title": "علاقه‌مندی‌ها",
+    "body_one": "{{formatted}} کالای ذخیره‌شده — هنگام ساخت درخواست از آن استفاده کنید.",
+    "body_other": "{{formatted}} کالای ذخیره‌شده — هنگام ساخت درخواست از آن‌ها استفاده کنید.",
+    "empty": "هنگام ساخت درخواست، کالا را به علاقه‌مندی‌ها اضافه کنید تا بعداً دوباره استفاده کنید.",
+    "remove": "حذف {{item, bidi}} از علاقه‌مندی‌ها",
+    "saved": "به علاقه‌مندی‌ها اضافه شد"
   }
 }
