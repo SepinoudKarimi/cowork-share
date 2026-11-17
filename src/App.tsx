@@ -1,5 +1,5 @@
 import { Link, Route, Routes } from "react-router-dom";
-import { DirectionProvider } from "@radix-ui/react-direction";
+import { Direction } from "radix-ui";
 import { Compass } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Toaster } from "sonner";
@@ -54,11 +54,11 @@ export function App() {
   const { i18n } = useTranslation();
   const dir = directionOf(i18n.resolvedLanguage);
   return (
-    <DirectionProvider dir={dir}>
+    <Direction.Provider dir={dir}>
       <SessionProvider>
         <AppRoutes />
       </SessionProvider>
       <Toaster position="top-center" dir={dir} richColors closeButton toastOptions={{ className: "!rounded-2xl" }} />
-    </DirectionProvider>
+    </Direction.Provider>
   );
 }
