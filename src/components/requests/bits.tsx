@@ -117,38 +117,23 @@ export function ShareBar({
   );
 }
 
-export function EmptyState({
-  icon,
+export { EmptyState } from "@/components/feedback";
+
+export function PageHeader({
   title,
   description,
-  action,
-  className,
+  actions,
+  eyebrow,
 }: {
-  icon: ReactNode;
-  title: string;
-  description?: string;
-  action?: ReactNode;
-  className?: string;
+  title: ReactNode;
+  description?: ReactNode;
+  actions?: ReactNode;
+  eyebrow?: ReactNode;
 }) {
   return (
-    <div
-      className={cn(
-        "flex flex-col items-center justify-center rounded-3xl border border-dashed bg-card/50 px-6 py-14 text-center",
-        className,
-      )}
-    >
-      <div className="mb-4 grid size-14 place-items-center rounded-2xl bg-accent text-primary [&_svg]:size-7">{icon}</div>
-      <h3 className="font-semibold">{title}</h3>
-      {description && <p className="mt-1 max-w-sm text-sm text-muted-foreground">{description}</p>}
-      {action && <div className="mt-5">{action}</div>}
-    </div>
-  );
-}
-
-export function PageHeader({ title, description, actions }: { title: string; description?: ReactNode; actions?: ReactNode }) {
-  return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div>
+      <div className="min-w-0">
+        {eyebrow && <div className="mb-1">{eyebrow}</div>}
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
         {description && <p className="mt-1 text-muted-foreground">{description}</p>}
       </div>

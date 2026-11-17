@@ -24,7 +24,7 @@ const STOP_WORDS = new Set([
 export function itemTokens(name: string): string[] {
   return name
     .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/\p{M}/gu, "")
     .toLowerCase()
     .replace(/[^\p{L}\p{N}\s]/gu, " ")
     .split(/\s+/)

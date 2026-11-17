@@ -1,27 +1,28 @@
-import { ArrowLeft, CalendarClock, Check, CircleDollarSign, Crown, MapPin, SearchX, StickyNote } from "lucide-react";
+import { Link, useNavigate, useParams, useRouter } from "@tanstack/react-router";
+import { ArrowLeft, CalendarClock, Check, CircleDollarSign, Crown, MapPin, Repeat, SearchX, Star, StickyNote, UserX } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate, useParams } from "react-router-dom";
 import { CategoryBadge, CategoryTile, EmptyState, MemberAvatar, ShareBar, StatusBadge } from "@/components/requests/bits";
 import { JoinDialog } from "@/components/requests/JoinDialog";
 import { ActionButtons, CompleteDialog, ConfirmDialog, DetailsSkeleton, Fact, Lifecycle } from "@/components/requests/RequestActions";
 import { RequestChat } from "@/components/requests/RequestChat";
+import { SpaceChip } from "@/components/spaces/SpaceAvatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/primitives";
-import { useSession } from "@/context/session";
-import { useRequest, useSetPaid } from "@/hooks/queries";
+import { useRequest, useSaveFavorite, useSession, useSetPaid, useSpace } from "@/hooks/queries";
 import { useNow } from "@/hooks/useNow";
 import { currentLanguage } from "@/i18n";
-import { formatPercent, formatUnits } from "@/i18n/format";
+import { formatMoney as fmtMoney, formatDeadline, formatPercent, formatUnits, timeAgo, timeLeft } from "@/i18n/format";
+import { can } from "@/lib/permissions";
 import { effectivePrice, myParticipation, pct, shareCost } from "@/lib/share-math";
 import { costBreakdown } from "@/lib/stats";
-import { cn, firstName, formatDeadline, formatMoney, isUrgent, timeAgo, timeLeft } from "@/lib/utils";
+import { cn, firstName, isUrgent } from "@/lib/utils";
 import type { RequestView } from "@/types";
 
 export function RequestDetailsPage() {
   const { t } = useTranslation();
-  const { id = "" } = useParams();
-  const { data: r, isPending, error } = useRequest(id);
+  const { spaceId, requestId } = useParams({ from: "/_app/spaces/$spaceId/requests/$requestId" });
+  const { data: r, isPending, error } = useRequest(requestId);
 
   if (isPending) return <DetailsSkeleton />;
   if (error || !r)
@@ -32,7 +33,9 @@ export function RequestDetailsPage() {
         description={t("details.notFoundBody")}
         action={
           <Button asChild>
-            <Link to="/explore">{t("details.browse")}</Link>
+            <Link to="/spaces/$spaceId/requests" params={{ spaceId }}>
+              {t("details.browse")}
+            </Link>
           </Button>
         }
       />
@@ -44,6 +47,11 @@ function Details({ r }: { r: RequestView }) {
   const { t } = useTranslation();
   const { user } = useSession();
   const navigate = useNavigate();
+  const router = useRouter();
+  const { data: space } = useSpace(r.space_id);
+  const saveFavorite = useSaveFavorite();
+  const formatMoney = (cents: number) => fmtMoney(cents, r.currency);
+  const canModerate = !!space && can(space.role, "request.moderate");
   const now = useNow(15_000);
   const [joinOpen, setJoinOpen] = useState(false);
   const [confirm, setConfirm] = useState<null | "cancel" | "leave" | "buy">(null);
@@ -65,13 +73,51 @@ function Details({ r }: { r: RequestView }) {
 
   return (
     <div className="space-y-6">
-      <button
-        type="button"
-        onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/explore"))}
-        className="flex cursor-pointer items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="size-4 rtl:-scale-x-100" /> {t("nav.back")}
-      </button>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <nav aria-label={t("nav.breadcrumb")} className="flex items-center gap-2 text-sm text-muted-foreground">
+          <button
+            type="button"
+            onClick={() =>
+              window.history.length > 1
+                ? router.history.back()
+                : void navigate({ to: "/spaces/$spaceId/requests", params: { spaceId: r.space_id } })
+            }
+            className="flex cursor-pointer items-center gap-1.5 hover:text-foreground"
+          >
+            <ArrowLeft className="size-4 rtl:-scale-x-100" aria-hidden /> {t("nav.back")}
+          </button>
+          <span aria-hidden>·</span>
+          <Link to="/spaces/$spaceId/dashboard" params={{ spaceId: r.space_id }} className="hover:text-foreground">
+            <SpaceChip space={r.space} />
+          </Link>
+        </nav>
+        <div className="flex gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() =>
+              saveFavorite.mutate({
+                item_name: r.item_name,
+                category: r.category,
+                share_mode: r.share_mode,
+                total_units: r.total_units,
+                unit_label: r.unit_label,
+                total_price_cents: r.total_price_cents,
+                store: r.store,
+              })
+            }
+          >
+            <Star aria-hidden /> {t("details.saveFavorite")}
+          </Button>
+          {!space?.space.archived_at && (
+            <Button asChild variant="ghost" size="sm">
+              <Link to="/spaces/$spaceId/requests/new" params={{ spaceId: r.space_id }} search={{ repeat: r.id }}>
+                <Repeat aria-hidden /> {t("details.repeat")}
+              </Link>
+            </Button>
+          )}
+        </div>
+      </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
         <div className="min-w-0 space-y-6">
@@ -166,6 +212,11 @@ function Details({ r }: { r: RequestView }) {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 truncate text-sm font-medium">
                         <bdi>{isMe ? t("common.you") : p.profile.full_name}</bdi>
+                        {!p.is_member && (
+                          <span className="flex items-center gap-0.5 text-[10px] font-normal text-muted-foreground">
+                            <UserX className="size-3" aria-hidden /> {t("common.formerMember")}
+                          </span>
+                        )}
                         {p.is_creator && <Crown className="size-3.5 text-amber-500" aria-label={t("details.creator")} />}
                         {p.user_id === r.purchaser_id && (
                           <span className="rounded-full bg-sky-100 px-1.5 text-[10px] font-semibold text-sky-700 dark:bg-sky-950 dark:text-sky-300">
@@ -227,6 +278,7 @@ function Details({ r }: { r: RequestView }) {
         {/* Action column */}
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
           <Card className="p-5">
+            {space?.space.archived_at && <p className="mb-3 text-sm text-muted-foreground">{t("spaces.archivedBody")}</p>}
             {mine ? (
               <div className="mb-4 rounded-2xl bg-primary/8 p-4 ring-1 ring-primary/20" data-testid="my-share">
                 <div className="text-xs font-medium text-primary">{t("details.yourShare")}</div>
@@ -256,6 +308,7 @@ function Details({ r }: { r: RequestView }) {
                 r={r}
                 isMember={!!mine}
                 isCreator={isCreator}
+                canModerate={canModerate && !space?.space.archived_at}
                 isBuyer={isBuyer}
                 overdue={overdue}
                 onJoin={() => setJoinOpen(true)}

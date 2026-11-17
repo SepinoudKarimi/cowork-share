@@ -24,7 +24,7 @@ export function randomSymbols(length: number, alphabet = CODE_ALPHABET): string 
 export function codePrefix(spaceName: string): string {
   const ascii = spaceName
     .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/\p{M}/gu, "")
     .toUpperCase()
     .replace(/[^A-Z0-9 ]/g, " ")
     .trim();

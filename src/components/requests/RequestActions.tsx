@@ -5,10 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Card, Input, Label, Skeleton } from "@/components/ui/primitives";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/radix";
 import { useCancelRequest, useCompletePurchase, useLeaveRequest, useStartPurchase } from "@/hooks/queries";
-import { formatUnits, parseAmountToCents } from "@/i18n/format";
+import { currencySymbol, formatMoney, formatUnits, parseAmountToCents, timeAgo } from "@/i18n/format";
 import { STATUSES } from "@/lib/categories";
 import { isActive, splitCosts } from "@/lib/share-math";
-import { cn, formatMoney, timeAgo } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import type { RequestStatus, RequestView } from "@/types";
 
 type ConfirmKind = "cancel" | "leave" | "buy";
@@ -17,6 +17,7 @@ export function ActionButtons({
   r,
   isMember,
   isCreator,
+  canModerate = false,
   isBuyer,
   overdue,
   onJoin,
@@ -26,6 +27,8 @@ export function ActionButtons({
   r: RequestView;
   isMember: boolean;
   isCreator: boolean;
+  /** Owners/admins may cancel any request in their Space (moderation). */
+  canModerate?: boolean;
   isBuyer: boolean;
   overdue: boolean;
   onJoin: () => void;
@@ -33,7 +36,7 @@ export function ActionButtons({
   onComplete: () => void;
 }) {
   const { t } = useTranslation();
-  const canCancel = isCreator && isActive(r);
+  const canCancel = (isCreator || canModerate) && isActive(r);
   const buttons: React.ReactNode[] = [];
 
   if (r.status === "open" && !overdue) {
@@ -131,7 +134,7 @@ export function ConfirmDialog({ r, kind, onClose }: { r: RequestView; kind: Conf
     },
     buy: {
       title: t("actions.confirmBuyTitle"),
-      body: t("actions.confirmBuyBody", { item: r.item_name, price: formatMoney(r.total_price_cents) }),
+      body: t("actions.confirmBuyBody", { item: r.item_name, price: formatMoney(r.total_price_cents, r.currency) }),
       cta: t("actions.confirmBuy"),
       m: buy,
       destructive: false,
@@ -187,7 +190,9 @@ export function CompleteDialog({ r, open, onOpenChange }: { r: RequestView; open
           <div className="space-y-2">
             <Label htmlFor="paid">{t("actions.amountPaid")}</Label>
             <div className="relative" dir="ltr">
-              <span className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
+              <span className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-muted-foreground">
+                {currencySymbol(r.currency)}
+              </span>
               <Input
                 id="paid"
                 inputMode="decimal"
@@ -215,7 +220,7 @@ export function CompleteDialog({ r, open, onOpenChange }: { r: RequestView; open
                   <bdi>{p.profile.full_name}</bdi>{" "}
                   <span className="text-muted-foreground">· {formatUnits(p.units, r.share_mode, r.unit_label)}</span>
                 </span>
-                <span className="font-semibold tabular-nums">{formatMoney(p.cost_cents)}</span>
+                <span className="font-semibold tabular-nums">{formatMoney(p.cost_cents, r.currency)}</span>
               </div>
             ))}
           </div>
@@ -257,7 +262,7 @@ export function Lifecycle({ r, buyerName, buyerIsMe }: { r: RequestView; buyerNa
           : t("actions.nameBuying", { name: buyerName })
       : t("actions.volunteer"),
     completed: r.purchase
-      ? t("actions.boughtFor", { price: formatMoney(r.purchase.actual_total_cents), time: timeAgo(r.purchase.purchased_at) })
+      ? t("actions.boughtFor", { price: formatMoney(r.purchase.actual_total_cents, r.currency), time: timeAgo(r.purchase.purchased_at) })
       : t("statusHint.completed"),
   };
   return (

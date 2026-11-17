@@ -1,3 +1,4 @@
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
   AlarmClock,
   Ban,
@@ -5,27 +6,32 @@ import {
   CheckCheck,
   CircleCheck,
   Hourglass,
+  Inbox,
   type LucideIcon,
   MessageCircle,
+  MoonStar,
   PartyPopper,
+  Settings2,
+  ShieldCheck,
+  ShieldX,
   ShoppingBag,
   Sparkles,
+  UserCheck,
   UserMinus,
   UserPlus,
+  UserX,
 } from "lucide-react";
-import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
-import { EmptyState, MemberAvatar, PageHeader } from "@/components/requests/bits";
+import { EmptyState, PageHeader } from "@/components/requests/bits";
+import { SpaceAvatar } from "@/components/spaces/SpaceAvatar";
 import { Button } from "@/components/ui/button";
-import { Card, Skeleton } from "@/components/ui/primitives";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/radix";
-import { useMarkAllRead, useMarkRead, useMembers, useNotifications } from "@/hooks/queries";
-import { formatNumber } from "@/i18n/format";
+import { Card } from "@/components/ui/primitives";
+import { useMarkAllRead, useMarkRead, useNotifications, useSpaces } from "@/hooks/queries";
+import { formatNumber, timeAgo } from "@/i18n/format";
 import { type DayGroup, groupByDay } from "@/lib/notification-groups";
+import { notificationTarget } from "@/lib/notification-links";
 import { renderNotification } from "@/lib/notifications";
-import { PLACEHOLDER_KEYS } from "@/lib/placeholders";
-import { cn, timeAgo } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import type { NotificationType } from "@/types";
 
 const ICONS: Record<NotificationType, { icon: LucideIcon; cls: string }> = {
@@ -39,6 +45,13 @@ const ICONS: Record<NotificationType, { icon: LucideIcon; cls: string }> = {
   expired: { icon: Hourglass, cls: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300" },
   deadline_soon: { icon: AlarmClock, cls: "bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-300" },
   message: { icon: MessageCircle, cls: "bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300" },
+  member_joined: { icon: UserCheck, cls: "bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-300" },
+  join_request: { icon: UserPlus, cls: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300" },
+  join_approved: { icon: ShieldCheck, cls: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" },
+  join_rejected: { icon: ShieldX, cls: "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300" },
+  role_changed: { icon: Settings2, cls: "bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300" },
+  member_removed: { icon: UserX, cls: "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300" },
+  digest: { icon: Inbox, cls: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300" },
 };
 
 const GROUP_LABEL: Record<DayGroup, string> = {
@@ -47,18 +60,24 @@ const GROUP_LABEL: Record<DayGroup, string> = {
   earlier: "notifications.earlier",
 };
 
+const FILTERS = ["all", "unread", "important"] as const;
+
 export function NotificationsPage() {
   const { t } = useTranslation();
-  const { data, isPending } = useNotifications();
-  const { data: members } = useMembers();
+  const { data = [] } = useNotifications();
+  const { data: spaces = [] } = useSpaces();
   const markRead = useMarkRead();
   const markAll = useMarkAllRead();
   const navigate = useNavigate();
-  const [filter, setFilter] = useState<"all" | "unread">("all");
+  const { filter, space } = useSearch({ from: "/_app/notifications" });
+  const setSearch = (patch: { filter?: (typeof FILTERS)[number]; space?: string | undefined }) =>
+    void navigate({ to: "/notifications", search: (p) => ({ ...p, ...patch }), replace: true });
 
-  const people = useMemo(() => new Map(members?.map((m) => [m.id, m])), [members]);
-  const list = (data ?? []).filter((n) => filter === "all" || !n.read);
-  const unread = data?.filter((n) => !n.read).length ?? 0;
+  const inSpace = data.filter((n) => !space || n.space_id === space);
+  const list = inSpace.filter((n) => (filter === "unread" ? !n.read : filter === "important" ? n.priority !== "discovery" : true));
+  const unread = inSpace.filter((n) => !n.read).length;
+  const unreadBySpace = new Map<string, number>();
+  for (const n of data) if (!n.read && n.space_id) unreadBySpace.set(n.space_id, (unreadBySpace.get(n.space_id) ?? 0) + 1);
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -66,75 +85,109 @@ export function NotificationsPage() {
         title={t("notifications.title")}
         description={unread ? t("notifications.unreadSummary", { count: unread }) : t("notifications.caughtUp")}
         actions={
-          <Button variant="outline" size="sm" disabled={!unread || markAll.isPending} onClick={() => markAll.mutate()}>
-            <CheckCheck /> {t("notifications.markAll")}
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="ghost" size="sm" onClick={() => void navigate({ to: "/settings", hash: "notifications" })}>
+              <Settings2 /> {t("notifications.preferences")}
+            </Button>
+            <Button variant="outline" size="sm" disabled={!unread || markAll.isPending} onClick={() => markAll.mutate(space)}>
+              <CheckCheck /> {t("notifications.markAll")}
+            </Button>
+          </div>
         }
       />
-      <Tabs value={filter} onValueChange={(v) => setFilter(v as "all" | "unread")} className="mb-5">
-        <TabsList>
-          <TabsTrigger value="all">{t("notifications.all")}</TabsTrigger>
-          <TabsTrigger value="unread">
-            {t("notifications.unread")}{" "}
-            {unread > 0 && <span className="rounded-full bg-orange-500 px-1.5 text-[11px] text-white">{formatNumber(unread)}</span>}
-          </TabsTrigger>
-        </TabsList>
-      </Tabs>
 
-      {isPending ? (
-        <div className="space-y-2">
-          {PLACEHOLDER_KEYS.slice(0, 5).map((key) => (
-            <Skeleton key={key} className="h-20 rounded-2xl" />
+      <div className="mb-5 space-y-3">
+        <fieldset className="flex gap-1 rounded-full bg-muted p-1 sm:inline-flex">
+          <legend className="sr-only">{t("notifications.show")}</legend>
+          {FILTERS.map((f) => (
+            <button
+              key={f}
+              type="button"
+              aria-pressed={filter === f}
+              onClick={() => setSearch({ filter: f })}
+              className={cn(
+                "flex-1 cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-medium transition focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
+                filter === f ? "bg-card shadow-sm" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {t(`notifications.${f}`)}
+              {f === "unread" && unread > 0 && (
+                <span className="ms-1.5 rounded-full bg-orange-500 px-1.5 text-[11px] text-white">{formatNumber(unread)}</span>
+              )}
+            </button>
           ))}
-        </div>
-      ) : list.length ? (
+        </fieldset>
+        {spaces.length > 1 && (
+          <fieldset className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+            <legend className="sr-only">{t("activity.filterSpace")}</legend>
+            <SpacePill active={!space} onClick={() => setSearch({ space: undefined })}>
+              {t("spaces.allSpaces")}
+            </SpacePill>
+            {spaces.map((s) => (
+              <SpacePill key={s.id} active={space === s.id} onClick={() => setSearch({ space: s.id })} testId={`notif-space-${s.id}`}>
+                <SpaceAvatar space={s} className="size-5 rounded-md text-xs" /> <bdi>{s.name}</bdi>
+                {(unreadBySpace.get(s.id) ?? 0) > 0 && (
+                  <span className="rounded-full bg-orange-500 px-1.5 text-[11px] text-white">
+                    {formatNumber(unreadBySpace.get(s.id) ?? 0)}
+                  </span>
+                )}
+              </SpacePill>
+            ))}
+          </fieldset>
+        )}
+      </div>
+
+      {list.length ? (
         <div className="space-y-6">
           {groupByDay(list).map((g) => (
-            <section key={g.group}>
-              <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t(GROUP_LABEL[g.group])}</h2>
+            <section key={g.group} aria-labelledby={`group-${g.group}`}>
+              <h2 id={`group-${g.group}`} className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                {t(GROUP_LABEL[g.group])}
+              </h2>
               <Card className="divide-y overflow-hidden">
                 {g.items.map((n) => {
-                  const { icon: Icon, cls } = ICONS[n.type];
-                  const actor = n.actor_id ? people.get(n.actor_id) : undefined;
-                  const { title, body } = renderNotification(n, t);
+                  const { icon: Icon, cls } = ICONS[n.type] ?? ICONS.message;
+                  const { title, body, space: spaceName } = renderNotification(n, t);
+                  const target = notificationTarget(n);
                   return (
                     <button
                       type="button"
                       key={n.id}
                       data-testid="notification-item"
                       data-type={n.type}
+                      data-space={n.space_id ?? ""}
                       onClick={() => {
                         if (!n.read) markRead.mutate(n.id);
-                        if (n.request_id) navigate(`/requests/${n.request_id}`);
+                        // biome-ignore lint/suspicious/noExplicitAny: target is a typed union of route links
+                        if (target) void navigate(target as any);
                       }}
                       className={cn(
                         "flex w-full cursor-pointer gap-3.5 px-4 py-4 text-start transition hover:bg-muted/60",
                         !n.read && "bg-primary/[0.04]",
                       )}
                     >
-                      <div className="relative shrink-0">
-                        {actor ? (
-                          <MemberAvatar profile={actor} className="size-10 text-xs" />
-                        ) : (
-                          <div className={cn("grid size-10 place-items-center rounded-full", cls)}>
-                            <Icon className="size-5" />
-                          </div>
-                        )}
-                        {actor && (
-                          <span
-                            className={cn("absolute -end-1 -bottom-1 grid size-5 place-items-center rounded-full ring-2 ring-card", cls)}
-                          >
-                            <Icon className="size-3" />
-                          </span>
-                        )}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-start justify-between gap-3">
+                      <span className={cn("grid size-10 shrink-0 place-items-center rounded-full", cls)} aria-hidden>
+                        <Icon className="size-5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-start justify-between gap-3">
                           <span className={cn("text-sm", n.read ? "font-medium" : "font-semibold")}>{title}</span>
                           <span className="shrink-0 text-xs text-muted-foreground">{timeAgo(n.created_at)}</span>
-                        </div>
-                        <p className="mt-0.5 text-sm text-muted-foreground">{body}</p>
-                      </div>
+                        </span>
+                        <span className="mt-0.5 block text-sm text-muted-foreground">{body}</span>
+                        <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                          {spaceName && (
+                            <span className="rounded-full border px-2 py-0.5">
+                              <bdi>{spaceName}</bdi>
+                            </span>
+                          )}
+                          {n.silent && (
+                            <span className="flex items-center gap-1">
+                              <MoonStar className="size-3" aria-hidden /> {t("notifications.quietDelivered")}
+                            </span>
+                          )}
+                        </span>
+                      </span>
                       {!n.read && (
                         <span className="mt-1.5 size-2 shrink-0 rounded-full bg-orange-500">
                           <span className="sr-only">{t("notifications.unreadDot")}</span>
@@ -155,5 +208,21 @@ export function NotificationsPage() {
         />
       )}
     </div>
+  );
+}
+
+function SpacePill({ active, testId, className, ...props }: React.ComponentProps<"button"> & { active: boolean; testId?: string }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      data-testid={testId}
+      className={cn(
+        "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
+        active ? "border-foreground bg-foreground text-background" : "bg-card text-muted-foreground hover:text-foreground",
+        className,
+      )}
+      {...props}
+    />
   );
 }

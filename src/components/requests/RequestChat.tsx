@@ -4,8 +4,7 @@ import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "@/components/requests/bits";
 import { Button } from "@/components/ui/button";
 import { Card, Input, Skeleton } from "@/components/ui/primitives";
-import { useSession } from "@/context/session";
-import { useMessages, useSendMessage } from "@/hooks/queries";
+import { useMessages, useSendMessage, useSession } from "@/hooks/queries";
 import { cn, firstName, timeAgo } from "@/lib/utils";
 import type { RequestView } from "@/types";
 

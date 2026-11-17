@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { isActive, pct } from "@/lib/share-math";
 import type { RequestFilters, RequestView } from "@/types";
 
@@ -5,6 +6,39 @@ function endOfToday(now: number) {
   const d = new Date(now);
   d.setHours(23, 59, 59, 999);
   return d.getTime();
+}
+
+const CATEGORY_KEYS = ["food", "beverages", "groceries", "office", "household", "snacks", "other"] as const;
+const STATUS_KEYS = ["open", "fully_matched", "purchasing", "completed", "cancelled", "expired"] as const;
+
+/** Typed, validated URL search params for the requests list (invalid values fall back to defaults). */
+export const requestSearchSchema = z.object({
+  q: z.string().max(80).optional().catch(undefined),
+  category: z
+    .enum(["all", ...CATEGORY_KEYS])
+    .optional()
+    .catch(undefined),
+  status: z
+    .enum(["all", "active", ...STATUS_KEYS])
+    .optional()
+    .catch(undefined),
+  deadline: z.enum(["any", "today", "24h", "week"]).optional().catch(undefined),
+  sort: z.enum(["deadline", "newest", "price_asc", "available"]).optional().catch(undefined),
+  min: z.number().int().min(0).max(90).optional().catch(undefined),
+  max: z.number().min(0).max(100_000).optional().catch(undefined),
+});
+export type RequestSearch = z.infer<typeof requestSearchSchema>;
+
+export function filtersFromSearch(s: RequestSearch): RequestFilters {
+  return {
+    search: s.q ?? "",
+    category: s.category ?? "all",
+    status: s.status ?? "open",
+    deadline: s.deadline ?? "any",
+    sort: s.sort ?? "deadline",
+    minAvailablePct: s.min ?? 0,
+    maxPriceCents: s.max != null ? Math.round(s.max * 100) : null,
+  };
 }
 
 /** Search + filter + sort for the Explore page. Pure, so it is unit-tested directly. */

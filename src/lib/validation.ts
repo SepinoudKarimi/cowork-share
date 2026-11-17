@@ -1,8 +1,10 @@
 import { parseAmountToCents } from "@/i18n/format";
+import { SHARE_MODES } from "@/lib/share-math";
 import type { Category, CreateRequestInput, ShareMode } from "@/types";
 
 export const MAX_NAME_LENGTH = 80;
-export const MAX_UNITS = 1000;
+/** Kept for the quantity mode; other modes use SHARE_MODES[mode].maxTotal. */
+export const MAX_UNITS = SHARE_MODES.quantity.maxTotal;
 
 /** Raw form state of the "Create request" page (strings as typed by the user). */
 export interface CreateFormValues {
@@ -11,6 +13,7 @@ export interface CreateFormValues {
   category: Category;
   price: string;
   share_mode: ShareMode;
+  /** Total in base units (items, grams, millilitres, portions). Ignored in percent mode. */
   total_units: number;
   unit_label: string;
   creator_units: number;
@@ -44,9 +47,10 @@ export function validateCreateForm(f: CreateFormValues, now = Date.now()): Creat
   if (!f.deadline || Number.isNaN(deadline) || deadline <= now) e.deadline = { key: "validation.deadlineFuture" };
 
   const total = effectiveTotalUnits(f);
-  if (f.share_mode === "quantity") {
-    if (!Number.isInteger(total) || total < 2) e.units = { key: "validation.unitsMin" };
-    else if (total > MAX_UNITS) e.units = { key: "validation.unitsMax", params: { max: MAX_UNITS } };
+  const max = SHARE_MODES[f.share_mode].maxTotal;
+  if (f.share_mode !== "percent") {
+    if (!Number.isInteger(total) || total < 2) e.units = { key: f.share_mode === "equal" ? "validation.peopleMin" : "validation.unitsMin" };
+    else if (total > max) e.units = { key: "validation.unitsMax", params: { max } };
   }
   if (!e.units && (!Number.isInteger(f.creator_units) || f.creator_units < 1 || f.creator_units >= total)) {
     e.creator_units = { key: "validation.creatorShare" };
@@ -64,7 +68,7 @@ export function toCreateInput(f: CreateFormValues): CreateRequestInput {
     total_price_cents: parseAmountToCents(f.price) ?? 0,
     share_mode: f.share_mode,
     total_units: effectiveTotalUnits(f),
-    unit_label: f.unit_label.trim(),
+    unit_label: f.share_mode === "quantity" ? f.unit_label.trim() : "",
     creator_units: f.creator_units,
     deadline: new Date(f.deadline).toISOString(),
     store: f.store.trim() || null,
