@@ -32,14 +32,16 @@ jobs:
           VITE_SUPABASE_URL: ""
           VITE_SUPABASE_ANON_KEY: ""
 
-      - name: Build (demo mode)
-        run: npm run build
+      - name: Build (demo mode, GitHub Pages base path)
+        run: npx vite build --base=/cowork-share/
         env:
           VITE_SUPABASE_URL: ""
           VITE_SUPABASE_ANON_KEY: ""
+          VITE_BASE_URL: "/cowork-share/"
 
-      - name: Copy SPA redirects into build output
-        run: cp public/_redirects dist/
+      # GitHub Pages serves 404.html for unknown paths — use the app shell as the SPA fallback.
+      - name: SPA fallback for GitHub Pages
+        run: cp dist/index.html dist/404.html
 
       - name: Deploy to gh-pages branch
         uses: peaceiris/actions-gh-pages@v4
