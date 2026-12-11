@@ -1,0 +1,1 @@
+import{t as e}from"./Join-Do9AdrDv.js";import{r as t}from"./index-CIfJzO9X.js";import{Jn as n}from"./queries-CRnIECJ7.js";var r=n();function i(){let{code:n}=t.useParams();return(0,r.jsx)(e,{initialCode:n,autoPreview:!0})}export{i as component};
