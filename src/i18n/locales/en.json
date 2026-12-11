@@ -107,9 +107,9 @@
     "portions_other": "{{formatted}} portions"
   },
   "dashboard": {
-    "greeting_morning": "Good morning, {{name}} 👋",
-    "greeting_afternoon": "Good afternoon, {{name}} 👋",
-    "greeting_evening": "Good evening, {{name}} 👋",
+    "greeting_morning": "Morning, {{name}}",
+    "greeting_afternoon": "Afternoon, {{name}}",
+    "greeting_evening": "Evening, {{name}}",
     "quick": {
       "bread": "Bread",
       "milk": "Milk",
@@ -118,32 +118,32 @@
       "office": "Office supplies",
       "rice": "Rice"
     },
-    "statSaved": "You saved",
+    "statSaved": "Saved",
     "statActive": "Active",
-    "statShared": "Items shared",
-    "openForSharing": "Open for sharing",
-    "openForSharingSub": "Join a purchase and pay only for your part",
-    "exploreAll": "Explore all",
-    "emptyTitle": "Nothing to join right now",
-    "emptyBody": "Be the first! Post something you'd like to split and the other members get notified.",
+    "statShared": "Completed",
+    "openForSharing": "Open to join",
+    "openForSharingSub": "Pay only for your share — no commitment until you join",
+    "exploreAll": "See all",
+    "emptyTitle": "Nothing to join yet",
+    "emptyBody": "Post a request and everyone in this Space gets notified.",
     "globalTitle": "Everything you're sharing",
     "globalBody_one": "Across your {{count}} Space.",
     "globalBody_other": "Across your {{count}} Spaces.",
-    "attentionTitle": "Needs your attention",
-    "attentionSub": "Things only you can move forward",
+    "attentionTitle": "Action needed",
+    "attentionSub": "These are waiting on you",
     "attention": {
-      "decideBuyer": "Decide who buys {{item}}",
-      "confirmPurchase": "Confirm your purchase of {{item}}",
-      "payBack": "Pay back {{amount}} for {{item}}",
-      "endingSoon": "{{item}} ends in {{time}}",
+      "decideBuyer": "Who's buying {{item}}?",
+      "confirmPurchase": "Mark {{item}} as purchased",
+      "payBack": "Owe {{amount}} for {{item}}",
+      "endingSoon": "{{item}} closes in {{time}}",
       "joinRequests_one": "{{count}} person wants to join",
       "joinRequests_other": "{{count}} people want to join"
     },
-    "acrossSpaces": "From all your Spaces, ending soonest first",
-    "nothingOpen": "Nothing open to join right now.",
-    "upcoming": "Upcoming deadlines",
-    "noDeadlines": "No deadlines coming up.",
-    "recent": "Latest updates",
+    "acrossSpaces": "All Spaces · closing soonest first",
+    "nothingOpen": "No open requests right now.",
+    "upcoming": "Closing soon",
+    "noDeadlines": "Nothing closing soon.",
+    "recent": "Recent activity",
     "seeAll": "See all"
   },
   "card": {
@@ -684,28 +684,28 @@
     "switch": "Switch Space",
     "countLabel_one": "{{count}} Space",
     "countLabel_other": "{{count}} Spaces",
-    "openCount_one": "{{count}} open request",
-    "openCount_other": "{{count}} open requests",
+    "openCount_one": "{{count}} open",
+    "openCount_other": "{{count}} open",
     "noneYet": "You're not in any Space yet",
-    "noneYetBody": "Create one for your group or join with an invite code.",
+    "noneYetBody": "Create one for your group or enter an invite code.",
     "create": "Create a Space",
-    "joinWithCode": "Join with a code",
-    "manage": "Manage Spaces",
-    "discover": "Discover Spaces",
-    "discoverBody": "Open groups that chose to be listed. Private Spaces never appear here.",
-    "discoverEmpty": "No public Spaces to join right now.",
-    "startOwn": "Start your own",
-    "startOwnBody": "A Space for your flat, team or friends takes under a minute — then share the invite code.",
-    "archived": "Archived Spaces",
+    "joinWithCode": "Have an invite code?",
+    "manage": "Manage",
+    "discover": "Open Spaces",
+    "discoverBody": "Groups that chose to be listed. Private Spaces never appear here.",
+    "discoverEmpty": "No public Spaces available right now.",
+    "startOwn": "Start your own Space",
+    "startOwnBody": "Takes under a minute. Share the invite code and you're sharing.",
+    "archived": "Archived",
     "archivedTitle": "This Space is archived",
-    "archivedBody": "It's read-only: you can look back at requests, but nothing new can be posted or joined.",
-    "noAccessTitle": "This Space isn't available",
-    "noAccessBody": "It doesn't exist or you're not a member. Ask a member for an invite code."
+    "archivedBody": "Read-only: browse past requests, but nothing new can be posted or joined.",
+    "noAccessTitle": "Space not found",
+    "noAccessBody": "It doesn't exist or you're not a member. Ask someone inside for an invite code."
   },
   "onboarding": {
-    "hello": "Welcome, {{name}}!",
-    "title": "Share purchases with the people around you",
-    "body": "Spaces are private groups — your flat, office, class or family. Post what you're buying, others claim a share, everyone pays only for their part.",
+    "hello": "Hey {{name}}",
+    "title": "Split purchases with the people around you",
+    "body": "Spaces are private groups — your flat, office or family. Post what you're buying, others claim a share, everyone pays only for their part.",
     "steps": {
       "create": {
         "title": "Create or join a Space",
@@ -713,14 +713,14 @@
       },
       "invite": {
         "title": "Invite your people",
-        "body": "Share a code like BERLIN-X7K9-M2QD. Only members see what's shared."
+        "body": "Share a code like BERLIN-X7K9-M2QD. Only members can see what's shared."
       },
       "share": {
-        "title": "Split and save",
-        "body": "Post a request, others join, costs are split automatically."
+        "title": "Post and split",
+        "body": "List what you're buying. Others claim a share. Costs divide automatically."
       }
     },
-    "archivedHint": "Your other Spaces are archived — you can still open them from Spaces."
+    "archivedHint": "Your archived Spaces are still readable — find them on the Spaces page."
   },
   "spaceDashboard": {
     "savedHere": "You saved {{amount}} here",
