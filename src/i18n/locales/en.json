@@ -594,6 +594,9 @@
   },
   "signIn": {
     "tagline": "Buy together with the people around you.",
+    "welcomeBack": "Welcome back",
+    "demoHint": "Pick a member to explore the demo.",
+    "emailHint": "Enter your work email to sign in.",
     "demoTitle": "Sign in as a member",
     "demoBody": "Demo mode: pick a member to continue.",
     "email": "Work email",
@@ -601,7 +604,12 @@
     "sendLink": "Email me a sign-in link",
     "checkEmail": "Check {{email}} for a sign-in link.",
     "notConfigured": "Sign-in is only needed when Supabase is configured.",
-    "toJoin": "Sign in to accept your invitation."
+    "toJoin": "Sign in to accept your invitation.",
+    "feature": {
+      "split": "Split purchases fairly across your group",
+      "save": "Track what everyone's spending and saving",
+      "sync": "Real-time updates across all members"
+    }
   },
   "notFound": {
     "title": "Page not found",

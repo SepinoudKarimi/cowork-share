@@ -60,53 +60,57 @@ export function SpaceDashboardPage() {
   return (
     <div className="space-y-10">
       {/* Space header */}
-      <section className="overflow-hidden rounded-3xl border bg-card">
-        {space.cover_url && <img src={space.cover_url} alt="" className="h-32 w-full object-cover sm:h-40" />}
-        <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
-          <SpaceAvatar space={{ ...space, cover_url: null }} className="size-16 text-3xl" />
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+      <section className="overflow-hidden rounded-3xl border bg-card shadow-sm">
+        {space.cover_url ? (
+          <img src={space.cover_url} alt="" className="h-36 w-full object-cover sm:h-44" />
+        ) : (
+          <div className="h-20 w-full bg-gradient-to-br from-emerald-50 to-teal-100 dark:from-emerald-950/40 dark:to-teal-900/30 sm:h-24" />
+        )}
+        <div className="flex flex-col gap-4 px-5 pb-5 sm:flex-row sm:items-end sm:px-6 sm:pb-6">
+          <SpaceAvatar space={{ ...space, cover_url: null }} className="-mt-8 size-16 text-3xl ring-4 ring-card" />
+          <div className="min-w-0 flex-1 sm:pb-0.5">
+            <p className="text-xs font-semibold tracking-widest text-muted-foreground uppercase">
               {t(`spaceTypes.${space.type}`)} · {t(`roles.${role}`)}
             </p>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            <h1 className="mt-0.5 text-2xl font-bold tracking-tight sm:text-3xl">
               <bdi>{space.name}</bdi>
             </h1>
             {space.description && (
-              <p className="mt-1 text-muted-foreground" dir="auto">
+              <p className="mt-1 text-sm text-muted-foreground" dir="auto">
                 {space.description}
               </p>
             )}
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
               <span className="flex items-center gap-1.5">
-                <Users className="size-4" aria-hidden /> {t("common.members", { count: members.length })}
+                <Users className="size-3.5" aria-hidden /> {t("common.members", { count: members.length })}
               </span>
               {space.location && (
                 <span className="flex items-center gap-1.5">
-                  <MapPin className="size-4" aria-hidden /> <bdi>{space.location}</bdi>
+                  <MapPin className="size-3.5" aria-hidden /> <bdi>{space.location}</bdi>
                 </span>
               )}
-              <span>{t("spaceDashboard.savedHere", { amount: formatMoneyByCurrency(stats.saved, space.currency) })}</span>
+              <span className="font-medium text-primary">{t("spaceDashboard.savedHere", { amount: formatMoneyByCurrency(stats.saved, space.currency) })}</span>
             </div>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
             {!archived && (
-              <Button asChild size="lg">
+              <Button asChild>
                 <Link to="/spaces/$spaceId/requests/new" params={{ spaceId }} data-testid="space-create-request">
                   <Plus /> {t("nav.create")}
                 </Link>
               </Button>
             )}
             {!archived && (
-              <Button variant="outline" size="lg" onClick={() => setInviteOpen(true)} data-testid="invite-button">
+              <Button variant="outline" onClick={() => setInviteOpen(true)} data-testid="invite-button">
                 <UserPlus /> {t("invites.invite")}
               </Button>
             )}
           </div>
         </div>
         {!archived && (
-          <div className="flex flex-wrap items-center gap-2 border-t px-5 py-3 sm:px-6">
-            <span className="flex items-center gap-1 text-sm text-muted-foreground">
-              <Sparkles className="size-4 text-primary" aria-hidden /> {t("create.quickStart")}
+          <div className="flex flex-wrap items-center gap-2 border-t bg-muted/30 px-5 py-2.5 sm:px-6">
+            <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
+              <Sparkles className="size-3.5 text-primary" aria-hidden /> {t("create.quickStart")}
             </span>
             {QUICK.map((q) => (
               <Link
@@ -114,7 +118,7 @@ export function SpaceDashboardPage() {
                 to="/spaces/$spaceId/requests/new"
                 params={{ spaceId }}
                 search={{ template: q.key }}
-                className="rounded-full border bg-background px-3 py-1 text-sm transition hover:border-primary/50 hover:bg-accent"
+                className="rounded-full border bg-card px-3 py-1 text-xs font-medium transition hover:border-primary/50 hover:bg-accent active:scale-[0.97]"
               >
                 <span aria-hidden>{q.emoji}</span> {t(`dashboard.quick.${q.key}`)}
               </Link>

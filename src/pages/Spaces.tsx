@@ -46,19 +46,20 @@ export function SpacesPage() {
                   to="/spaces/$spaceId/dashboard"
                   params={{ spaceId: s.id }}
                   className="block h-full rounded-2xl focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                  data-card
                 >
-                  <Card className="flex h-full gap-3 p-4 transition hover:shadow-md">
-                    <SpaceAvatar space={s} className="size-12 text-2xl" />
-                    <div className="min-w-0">
+                  <Card className="flex h-full gap-3 p-4 transition hover:shadow-md active:scale-[0.98]">
+                    <SpaceAvatar space={s} className="size-12 shrink-0 text-2xl" />
+                    <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold">
                         <bdi>{s.name}</bdi>
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {t(`spaceTypes.${s.type}`)} · {t(`roles.${s.role}`)}
                       </p>
-                      <p className="mt-1.5 flex flex-wrap gap-x-3 text-xs text-muted-foreground">
-                        <span>{t("common.members", { count: s.member_count })}</span>
-                        <span className="font-medium text-primary">{t("spaces.openCount", { count: s.open_requests })}</span>
+                      <p className="mt-1.5 flex flex-wrap gap-x-3 text-xs">
+                        <span className="text-muted-foreground">{t("common.members", { count: s.member_count })}</span>
+                        <span className="font-semibold text-primary">{t("spaces.openCount", { count: s.open_requests })}</span>
                       </p>
                     </div>
                   </Card>
@@ -104,12 +105,12 @@ export function SpacesPage() {
             </Button>
           </form>
         </Card>
-        <Card className="flex flex-col justify-between gap-4 bg-gradient-to-br from-primary/10 to-transparent p-5">
+        <Card className="flex flex-col justify-between gap-4 overflow-hidden bg-gradient-to-br from-emerald-50 via-teal-50 to-background p-5 dark:from-emerald-950/40 dark:via-teal-950/30">
           <div>
             <h2 className="font-semibold">{t("spaces.startOwn")}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{t("spaces.startOwnBody")}</p>
           </div>
-          <Button asChild variant="outline" className="self-start">
+          <Button asChild className="self-start">
             <Link to="/spaces/new">
               <Plus /> {t("spaces.create")}
             </Link>
