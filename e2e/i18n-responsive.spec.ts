@@ -20,6 +20,8 @@ test.describe("languages & layout @mobile", () => {
 
     // Persisted across sessions (reload keeps Persian).
     await page.reload();
+    // Wait for the app to re-hydrate and re-apply the persisted language before asserting.
+    await expect(page.locator("html")).toHaveAttribute("lang", "fa");
     await expect(page.getByRole("heading", { name: "هر چه تقسیم می‌کنید" })).toBeVisible();
     await expect(html).toHaveAttribute("dir", "rtl");
 
