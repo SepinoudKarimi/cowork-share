@@ -54,7 +54,7 @@ export function GlobalDashboardPage() {
   return (
     <div className="space-y-10">
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 to-teal-700 p-6 text-white shadow-xl shadow-emerald-600/20 sm:p-8">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 via-emerald-600 to-teal-600 p-6 text-white shadow-lg shadow-emerald-800/15 ring-1 ring-white/10 sm:p-8">
         <div className="pointer-events-none absolute -end-10 -top-16 size-64 rounded-full bg-white/10 blur-2xl" aria-hidden />
         <div className="relative grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
           <div>

@@ -21,7 +21,7 @@ export function SignInPage() {
   const { redirect } = useSearch({ from: "/sign-in" });
   const joining = redirect?.startsWith("/join");
   return (
-    <div className="grid min-h-dvh place-items-center bg-gradient-to-br from-emerald-50 to-teal-100 p-4 dark:from-emerald-950 dark:to-background">
+    <div className="grid min-h-dvh place-items-center bg-gradient-to-b from-accent/40 via-background to-background p-4">
       <Card className="w-full max-w-md p-6">
         <div className="flex items-start justify-between gap-4">
           <div>

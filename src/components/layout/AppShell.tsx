@@ -225,7 +225,7 @@ export function AppShell() {
   return (
     <div className="min-h-dvh">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 start-0 z-30 hidden w-64 flex-col gap-5 overflow-y-auto border-e bg-card/60 px-4 py-5 backdrop-blur md:flex">
+      <aside className="fixed inset-y-0 start-0 z-30 hidden w-64 flex-col gap-5 overflow-y-auto border-e bg-card/80 glass px-4 py-5 md:flex">
         <div className="px-2">
           <Logo />
         </div>
@@ -281,7 +281,7 @@ export function AppShell() {
       </aside>
 
       <div className="md:ps-64">
-        <header className="sticky top-0 z-20 border-b bg-background/80 backdrop-blur-lg">
+        <header className="sticky top-0 z-20 border-b bg-background/85 glass">
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
             <div className="flex min-w-0 items-center gap-2 md:hidden">
               <SpaceSwitcher compact />

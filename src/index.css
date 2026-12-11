@@ -1,108 +1,212 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300..700;1,14..32,300..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300..700&display=swap");
 
 @custom-variant dark (&:is(.dark *));
 
+/* ─────────────────────────────────────────────
+   Design tokens — Apple-inspired, refined green
+   Light: near-white warm surface, emerald accent
+   Dark:  deep slate, elevated cards, same accent
+   ───────────────────────────────────────────── */
 :root {
-  --radius: 0.875rem;
-  --background: oklch(0.985 0.004 150);
-  --foreground: oklch(0.21 0.02 160);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.02 160);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.02 160);
-  --primary: oklch(0.62 0.15 160);
-  --primary-foreground: oklch(0.99 0.01 160);
-  --secondary: oklch(0.96 0.012 160);
-  --secondary-foreground: oklch(0.3 0.04 160);
-  --muted: oklch(0.965 0.006 150);
-  --muted-foreground: oklch(0.52 0.02 160);
-  --accent: oklch(0.95 0.03 160);
-  --accent-foreground: oklch(0.3 0.06 160);
-  --destructive: oklch(0.6 0.22 25);
+  /* Geometry */
+  --radius: 0.75rem;
+
+  /* Neutral ramp (green-shifted grays, 10 steps) */
+  --gray-50:  oklch(0.985 0.003 155);
+  --gray-100: oklch(0.968 0.005 155);
+  --gray-200: oklch(0.935 0.007 155);
+  --gray-300: oklch(0.885 0.009 155);
+  --gray-400: oklch(0.72  0.012 155);
+  --gray-500: oklch(0.56  0.014 155);
+  --gray-600: oklch(0.44  0.014 155);
+  --gray-700: oklch(0.33  0.012 155);
+  --gray-800: oklch(0.235 0.011 165);
+  --gray-900: oklch(0.165 0.010 165);
+
+  /* Emerald accent ramp */
+  --emerald-400: oklch(0.74  0.17  158);
+  --emerald-500: oklch(0.65  0.18  158);
+  --emerald-600: oklch(0.55  0.17  158);
+  --emerald-700: oklch(0.45  0.15  158);
+
+  /* Semantic roles */
+  --background:          var(--gray-50);
+  --foreground:          oklch(0.17 0.012 165);
+  --card:                oklch(1 0 0);
+  --card-foreground:     oklch(0.17 0.012 165);
+  --popover:             oklch(1 0 0);
+  --popover-foreground:  oklch(0.17 0.012 165);
+  --primary:             var(--emerald-500);
+  --primary-foreground:  oklch(0.99 0.005 155);
+  --secondary:           var(--gray-100);
+  --secondary-foreground: oklch(0.28 0.012 165);
+  --muted:               var(--gray-100);
+  --muted-foreground:    oklch(0.50 0.014 155);
+  --accent:              oklch(0.955 0.025 158);
+  --accent-foreground:   oklch(0.28 0.06  158);
+  --destructive:         oklch(0.60 0.22   25);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.92 0.008 150);
-  --input: oklch(0.9 0.01 150);
-  --ring: oklch(0.62 0.15 160);
-  --brand-warm: oklch(0.75 0.16 60);
+  --border:              oklch(0.914 0.008 155);
+  --input:               oklch(0.896 0.010 155);
+  --ring:                var(--emerald-500);
+  --brand-warm:          oklch(0.76 0.155  58);
+
+  /* Elevation shadows */
+  --shadow-xs: 0 1px 2px oklch(0 0 0 / 0.05);
+  --shadow-sm: 0 1px 3px oklch(0 0 0 / 0.08), 0 1px 2px oklch(0 0 0 / 0.06);
+  --shadow-md: 0 4px 6px oklch(0 0 0 / 0.07), 0 2px 4px oklch(0 0 0 / 0.06);
+  --shadow-lg: 0 10px 24px oklch(0 0 0 / 0.08), 0 4px 8px oklch(0 0 0 / 0.05);
 }
 
 .dark {
-  --background: oklch(0.17 0.012 165);
-  --foreground: oklch(0.96 0.008 160);
-  --card: oklch(0.21 0.014 165);
-  --card-foreground: oklch(0.96 0.008 160);
-  --popover: oklch(0.22 0.014 165);
-  --popover-foreground: oklch(0.96 0.008 160);
-  --primary: oklch(0.72 0.15 160);
-  --primary-foreground: oklch(0.18 0.03 160);
-  --secondary: oklch(0.26 0.016 165);
-  --secondary-foreground: oklch(0.92 0.01 160);
-  --muted: oklch(0.25 0.012 165);
-  --muted-foreground: oklch(0.7 0.015 160);
-  --accent: oklch(0.28 0.03 165);
-  --accent-foreground: oklch(0.92 0.03 160);
-  --destructive: oklch(0.65 0.2 25);
+  --background:          var(--gray-900);
+  --foreground:          oklch(0.955 0.006 158);
+  --card:                var(--gray-800);
+  --card-foreground:     oklch(0.955 0.006 158);
+  --popover:             oklch(0.245 0.013 165);
+  --popover-foreground:  oklch(0.955 0.006 158);
+  --primary:             oklch(0.73  0.17  158);
+  --primary-foreground:  oklch(0.14  0.025 165);
+  --secondary:           oklch(0.255 0.014 165);
+  --secondary-foreground: oklch(0.90  0.010 158);
+  --muted:               oklch(0.245 0.012 165);
+  --muted-foreground:    oklch(0.655 0.014 158);
+  --accent:              oklch(0.275 0.028 165);
+  --accent-foreground:   oklch(0.90  0.030 158);
+  --destructive:         oklch(0.655 0.195  25);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.29 0.014 165);
-  --input: oklch(0.32 0.014 165);
-  --ring: oklch(0.72 0.15 160);
+  --border:              oklch(0.295 0.013 165);
+  --input:               oklch(0.315 0.013 165);
+  --ring:                oklch(0.73  0.17  158);
+
+  --shadow-xs: 0 1px 2px oklch(0 0 0 / 0.25);
+  --shadow-sm: 0 1px 3px oklch(0 0 0 / 0.30), 0 1px 2px oklch(0 0 0 / 0.20);
+  --shadow-md: 0 4px 6px oklch(0 0 0 / 0.30), 0 2px 4px oklch(0 0 0 / 0.20);
+  --shadow-lg: 0 10px 24px oklch(0 0 0 / 0.35), 0 4px 8px oklch(0 0 0 / 0.20);
 }
 
 @theme inline {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
+  --font-display: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  --color-background:          var(--background);
+  --color-foreground:          var(--foreground);
+  --color-card:                var(--card);
+  --color-card-foreground:     var(--card-foreground);
+  --color-popover:             var(--popover);
+  --color-popover-foreground:  var(--popover-foreground);
+  --color-primary:             var(--primary);
+  --color-primary-foreground:  var(--primary-foreground);
+  --color-secondary:           var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
+  --color-muted:               var(--muted);
+  --color-muted-foreground:    var(--muted-foreground);
+  --color-accent:              var(--accent);
+  --color-accent-foreground:   var(--accent-foreground);
+  --color-destructive:         var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-warm: var(--brand-warm);
-  --radius-sm: calc(var(--radius) - 6px);
-  --radius-md: calc(var(--radius) - 4px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --color-border:              var(--border);
+  --color-input:               var(--input);
+  --color-ring:                var(--ring);
+  --color-warm:                var(--brand-warm);
+
+  --radius-sm:  calc(var(--radius) - 4px);
+  --radius-md:  calc(var(--radius) - 2px);
+  --radius-lg:  var(--radius);
+  --radius-xl:  calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 10px);
 }
 
+/* ─── Base layer ─────────────────────────────── */
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+
   html {
     -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
   }
+
   body {
     @apply bg-background text-foreground antialiased;
     font-feature-settings: "cv11", "ss01";
+    /* Tighten large display text; body near 0 tracking (Apple typography) */
+    letter-spacing: -0.011em;
+    line-height: 1.5;
   }
-  /* Persian: a typeface designed for Arabic script; Latin falls back to the UI font. */
+
+  /* Persian */
   :lang(fa) body,
   body:lang(fa) {
     font-family: "Vazirmatn", var(--font-sans);
     font-feature-settings: normal;
+    letter-spacing: 0;
   }
+
+  /* Display headings: tighter tracking at large sizes */
+  h1 { letter-spacing: -0.025em; line-height: 1.1; }
+  h2 { letter-spacing: -0.018em; line-height: 1.2; }
+  h3 { letter-spacing: -0.012em; line-height: 1.3; }
+
   ::selection {
     @apply bg-primary/20;
   }
+
+  /* Smooth focus rings */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
 }
 
+/* ─── Spring-based micro-interactions ───────── */
+@layer base {
+  /* Buttons: respond on pointer-down, spring back on release */
+  button, [role="button"], a {
+    transition-property: color, background-color, border-color, box-shadow, opacity;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Linked cards: 2px lift + subtle shadow on hover */
+  a[data-card], [data-card] {
+    transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
+                box-shadow 180ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  a[data-card]:hover, [data-card]:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+  a[data-card]:active, [data-card]:active {
+    transform: translateY(0);
+    transition-duration: 80ms;
+  }
+}
+
+/* ─── Refined scrollbar ──────────────────────── */
 @utility scrollbar-none {
   scrollbar-width: none;
-  &::-webkit-scrollbar {
-    display: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* ─── Glass surface utility ──────────────────── */
+@utility glass {
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+
+/* ─── Reduced motion ─────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
