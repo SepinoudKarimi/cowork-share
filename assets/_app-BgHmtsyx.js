@@ -1,0 +1,1 @@
+import{t as e}from"./GlobalDashboard-D1GgC0Bg.js";var t=e;export{t as component};

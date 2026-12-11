@@ -1,1 +1,0 @@
-import{ar as e,fn as t,rr as n}from"./queries-CRnIECJ7.js";var r=e(n(),1),i=r.use,a=r.useLayoutEffect;function o(e){let n=t();return r.useCallback(t=>n.navigate({...t,from:t.from??e?.from}),[e?.from,n])}function s(e){let n=t(),i=o(),s=r.useRef(null);return a(()=>{s.current!==e&&(i(e),s.current=e)},[n,e,i]),null}export{a as i,o as n,i as r,s as t};
